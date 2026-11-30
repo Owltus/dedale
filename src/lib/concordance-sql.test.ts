@@ -834,6 +834,9 @@ const CHECKS_NON_SONDES: Record<string, string> = {
   'investissements_devis.investissements_devis_fournisseur_check':
     'Bornes 1-100 après btrim : `devisSchema.fournisseur` = `texteObligatoire` ' +
     '+ `.max(100)`, testé dans schemas.test.ts (devisSchema).',
+  'investissements.investissements_confirme_avec_autorisation':
+    'Inter-colonnes (un Confirmé porte son autorisation de continuer, 192) : hors d’une sonde de champ. ' +
+    'Le front écrit statut et autorisation dans une même mise à jour (useChangeStatutCapex) ; la base fait respecter la règle.',
   'investissements.investissements_annee_budget_check':
     'Menu déroulant : l’année du budget est choisie parmi des années proposées, ' +
     'et `investissementSchema` borne déjà 2000-2100 (138).',

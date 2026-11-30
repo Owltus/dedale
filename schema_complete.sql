@@ -634,7 +634,10 @@ INSERT INTO statuts_capex (id, nom, description) VALUES
     (4, 'Refusé',    'Refusé, avec un motif'),
     -- 150 : second niveau de validation, AVANT la confirmation (l'id 5,
     -- libéré par la 138, est repris). Parcours : 1 → 5 → 2 → 3.
-    (5, 'Prévalidé', 'Premier accord : en attente de confirmation');
+    (5, 'Prévalidé', 'Premier accord : en attente de confirmation'),
+    -- 192 : deuxième accord à deux issues. Préconfirmé = N+2 avec demande de
+    -- reconfirmation ; Confirmé porte l'autorisation de continuer.
+    (6, 'Préconfirmé', 'Deuxième accord avec demande de reconfirmation avant tout engagement');
 
 -- Types de contrats
 INSERT INTO types_contrats (id, libelle, description) VALUES
@@ -4668,6 +4671,9 @@ CREATE TABLE investissements (
     -- 152 : niveau du dernier refus (1 = prévalidation, 2 = confirmation).
     -- Dates, motif et bilan sont une MÉMOIRE : le statut dit ce qui s'affiche.
     refus_niveau      SMALLINT,
+    -- 192 : autorisation de continuer donnée par le N+2 (projet Confirmé).
+    autorisation_poursuite_le  DATE,
+    autorisation_poursuite_par UUID REFERENCES users(id) ON DELETE SET NULL,
 
     -- 139 : decision_par (137) retiré, plus de distinction responsable /
     -- direction depuis la 138.
@@ -4681,6 +4687,10 @@ CREATE TABLE investissements (
     ),
     CONSTRAINT investissements_refus_niveau_check CHECK (
         refus_niveau IS NULL OR refus_niveau IN (1, 2)
+    ),
+    -- 192 : un projet Confirmé porte son autorisation de continuer.
+    CONSTRAINT investissements_confirme_avec_autorisation CHECK (
+        statut_capex_id <> 2 OR autorisation_poursuite_le IS NOT NULL
     )
     -- 145 : le motif d'un refus est FACULTATIF (contrainte
     -- capex_motif_arret_oblig_si_refuse supprimée, demande PO) ; la date du
@@ -4713,6 +4723,7 @@ CREATE INDEX idx_capex_statut ON investissements(statut_capex_id);
 CREATE INDEX idx_investissements_site_annee ON investissements(site_id, annee_budget);
 -- Index de la FK created_by (règle « indexer toute FK » — v0.33 corrigé post-audit)
 CREATE INDEX idx_capex_created_by ON investissements(created_by);
+CREATE INDEX idx_capex_autorisation_par ON investissements(autorisation_poursuite_par);
 
 CREATE TRIGGER trg_investissements_set_updated_at
     BEFORE UPDATE ON investissements

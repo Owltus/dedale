@@ -1973,15 +1973,15 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "investissements_autorisation_poursuite_par_fkey"
-            columns: ["autorisation_poursuite_par"]
+            foreignKeyName: "investissements_arrete_by_fkey"
+            columns: ["arrete_by"]
             isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "investissements_arrete_by_fkey"
-            columns: ["arrete_by"]
+            foreignKeyName: "investissements_autorisation_poursuite_par_fkey"
+            columns: ["autorisation_poursuite_par"]
             isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["id"]

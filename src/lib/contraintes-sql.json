@@ -2190,6 +2190,7 @@
     "investissements": {
       "checks": {
         "investissements_annee_budget_check": "CHECK (((annee_budget >= 2000) AND (annee_budget <= 2100)))",
+        "investissements_confirme_avec_autorisation": "CHECK (((statut_capex_id <> 2) OR (autorisation_poursuite_le IS NOT NULL)))",
         "investissements_dates_coherentes": "CHECK (((date_cloture IS NULL) OR (date_cloture >= date_demande)))",
         "investissements_libelle_check": "CHECK ((length(TRIM(BOTH FROM libelle)) > 0))",
         "investissements_refus_niveau_check": "CHECK (((refus_niveau IS NULL) OR (refus_niveau = ANY (ARRAY[1, 2]))))"
@@ -2204,6 +2205,22 @@
           "type": "smallint"
         },
         "arrete_by": {
+          "aUnDefaut": false,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": true,
+          "precision": null,
+          "type": "uuid"
+        },
+        "autorisation_poursuite_le": {
+          "aUnDefaut": false,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": true,
+          "precision": null,
+          "type": "date"
+        },
+        "autorisation_poursuite_par": {
           "aUnDefaut": false,
           "echelle": null,
           "longueurMax": null,
