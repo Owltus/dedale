@@ -218,13 +218,13 @@ export function DiDetail({ demande, canResolve }: DiDetailProps) {
                 value: equipements
                   .map((e) =>
                     nomAfficheTexte({
-                      categorie_nom: e.equipements.categories?.nom,
+                      categorie_nom: e.equipements.categories.nom,
                       categorie_valeur_principale:
-                        e.equipements.categories?.valeur_principale,
+                        e.equipements.categories.valeur_principale,
                       categorie_valeur_secondaire:
-                        e.equipements.categories?.valeur_secondaire,
+                        e.equipements.categories.valeur_secondaire,
                       categorie_valeur_tertiaire:
-                        e.equipements.categories?.valeur_tertiaire,
+                        e.equipements.categories.valeur_tertiaire,
                       specifications: e.equipements.specifications,
                     }),
                   )
