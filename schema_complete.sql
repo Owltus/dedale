@@ -21241,10 +21241,10 @@ BEGIN
 
     BEGIN
         INSERT INTO public.categories
-            (nom, scope, site_id, parent_id, description, specifications, valeur_principale, est_actif)
+            (nom, scope, site_id, parent_id, description, specifications, valeur_principale, est_actif, miniature_id)
         VALUES
             (v_nom, 'parc', v_m.site_id, v_p.id, v_m.description,
-             jsonb_build_object('champs', v_champs), v_vp, true)
+             jsonb_build_object('champs', v_champs), v_vp, true, v_m.miniature_id)
         RETURNING id INTO v_new;
         IF NOT v_appl THEN
             RAISE EXCEPTION USING ERRCODE = 'P0A01', MESSAGE = 'aperçu';
