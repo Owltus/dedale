@@ -170,8 +170,9 @@ type CategorieLigne = { id: string; nom: string; site_id: string | null }
  * celle du site d'abord. siteId null = le commun seulement.
  */
 export async function resoudreCategorieModele(ctx: Contexte, siteId: string | null, nom: string) {
+  // 193 : un modèle se range dans une SOUS-catégorie : les racines ne sont pas proposées.
   const q = ctx.supabase.from('categories').select('id, nom, site_id')
-    .in('scope', ['equipement', 'mixte']).eq('est_actif', true)
+    .in('scope', ['equipement', 'mixte']).eq('est_actif', true).not('parent_id', 'is', null)
   const { data, error } = await (siteId ? q.or(`site_id.is.null,site_id.eq.${siteId}`) : q.is('site_id', null))
     .order('nom').limit(500)
   if (error) throw error
@@ -354,7 +355,7 @@ export const OUTILS_ECRITURE_EQUIPEMENTS: Outil[] = [
     name: 'creer_modele_equipement',
     title: 'Créer un modèle d’équipement (et sa flotte)',
     description:
-      'Crée un modèle d’équipement dans la Bibliothèque : nom, catégorie de la Bibliothèque, description, caractéristiques à renseigner sur chaque équipement (gabarit). ' +
+      'Crée un modèle d’équipement dans la Bibliothèque : nom, sous-catégorie de la Bibliothèque (rangée dans sa catégorie), description, caractéristiques à renseigner sur chaque équipement (gabarit). ' +
       'Sur UN site (par défaut), crée aussi sa FLOTTE (sous-catégorie de parc qui recopie le modèle, sans lien) sous une catégorie de parc du site, prête à être déployée (deployer_equipements). ' +
       'commun=true : modèle du COMMUN (catalogue du siège, sans flotte ni site), réservé aux administrateurs et managers. ' +
       'Avant : lire la Bibliothèque (outil bibliotheque) — si le commun a déjà ce modèle, proposer plutôt installer_modele — et les flottes (outil flottes). Aperçu d’abord, puis enregistrement après accord.',

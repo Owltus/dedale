@@ -54,7 +54,15 @@ export function ConfirmDeleteCategorieDialog({
         toast.success('Catégorie supprimée')
         onClose()
       },
-      onError: (e) => toast.error(deleteErrorMessage(e)),
+      // 193 : une sous-catégorie qui porte encore des modèles ou des équipements
+      // ne se supprime pas (RESTRICT) : on le dit, sans jargon de base.
+      onError: (e) =>
+        toast.error(
+          deleteErrorMessage(e, {
+            '23503':
+              'Cette catégorie porte encore des modèles, des équipements ou des gammes : déplace-les d’abord.',
+          }),
+        ),
     })
   }
 

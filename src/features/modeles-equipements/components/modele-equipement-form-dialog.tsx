@@ -179,14 +179,18 @@ export function ModeleEquipementFormDialog({
           }
         />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <SelectField
-            control={form.control}
-            name="categorie_id"
-            label="Catégorie"
-            required
-            placeholder="— Choisir une catégorie —"
-            options={categorieOptions}
-          />
+          {/* Catégorie imposée par la navigation (sous-catégorie ouverte) : elle
+              n'est pas redemandée à la création. */}
+          {(!lockedCategorieId || isEdit) && (
+            <SelectField
+              control={form.control}
+              name="categorie_id"
+              label="Sous-catégorie"
+              required
+              placeholder="— Choisir une sous-catégorie —"
+              options={categorieOptions}
+            />
+          )}
           <PorteeField
             control={form.control}
             name="portee"

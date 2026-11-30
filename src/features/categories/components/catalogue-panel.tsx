@@ -103,6 +103,12 @@ export interface CataloguePanelProps<T extends CatalogueModele> {
   categoryScope: (c: Categorie) => boolean
   /** Scope posé sur une catégorie créée depuis ce catalogue. */
   categoryPresetScope: NonNullable<CategoryFormState['preset']>['scope']
+  /**
+   * Modèles à DEUX niveaux (catégorie → sous-catégorie, comme les gammes, 193) :
+   * à la racine d'un arbre on ajoute une sous-catégorie ; seuls l'intérieur d'une
+   * sous-catégorie reçoit des modèles (et leur import CSV).
+   */
+  sousCategories?: boolean
   /** RPC de copie « commun → site » d'un modèle. */
   copier: (args: {
     sourceModeleId: string
@@ -186,6 +192,7 @@ export function CataloguePanel<T extends CatalogueModele>({
   drillKey,
   categoryScope,
   categoryPresetScope,
+  sousCategories = false,
   copier,
   exportTitre,
   exportResume,
@@ -377,6 +384,19 @@ export function CataloguePanel<T extends CatalogueModele>({
 
   const handleAddModele = () => setModeleForm({ open: true, modele: null })
 
+  // Modèles à deux niveaux : une sous-catégorie rangée sous la racine courante,
+  // sur le périmètre de cette racine.
+  const handleAddSousCategorie = (racine: Categorie) => {
+    setCategoryForm({
+      open: true,
+      categorie: null,
+      preset: { scope: categoryPresetScope, parent_id: racine.id },
+      lockedScope: racine.site_id
+        ? { portee: 'site', siteId: racine.site_id }
+        : { portee: 'entreprise', siteId: null },
+    })
+  }
+
   function handleEditCategory(categorie: Categorie) {
     setCategoryForm({ open: true, categorie, lockedScope: null })
   }
@@ -451,6 +471,18 @@ export function CataloguePanel<T extends CatalogueModele>({
         disabled: !canAddCategory,
         extra: scopeDisplay,
         actions: importCommunBtn ?? undefined,
+      }
+    }
+    // Modèles à deux niveaux (193) : à la racine d'un arbre, on ajoute une
+    // sous-catégorie ; un modèle ne se range jamais directement à la racine.
+    if (sousCategories && current !== null && current.parent_id === null) {
+      return {
+        action: () => handleAddSousCategorie(current),
+        label: canManageHere
+          ? 'Nouvelle sous-catégorie'
+          : 'Création indisponible pour ce périmètre',
+        disabled: !canManageHere,
+        extra: scopeDisplay,
       }
     }
     return {
@@ -586,7 +618,9 @@ export function CataloguePanel<T extends CatalogueModele>({
                   depth === 0
                     ? 'Aucune catégorie dans ce périmètre pour le moment.'
                     : canManageHere
-                      ? labelEmptyAddModele
+                      ? sousCategories && current.parent_id === null
+                        ? 'Ajoute une sous-catégorie ci-dessus.'
+                        : labelEmptyAddModele
                       : labelEmptyNoneModele
                 }
               />
@@ -763,6 +797,7 @@ export function CataloguePanel<T extends CatalogueModele>({
           chaque ouverture/fermeture pour repartir d'un formulaire vierge. */}
       {renderImportCsv &&
         current !== null &&
+        !(sousCategories && current.parent_id === null) &&
         renderImportCsv({
           open: importOpen,
           onOpenChange: setImportOpen,

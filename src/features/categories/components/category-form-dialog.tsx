@@ -228,20 +228,24 @@ export function CategoryFormDialog({
   // sur le commun pour les rôles entreprise, et sur un site pour tout éditeur.
   const miniatureSite = scopeResolu.miniatureSite
   const canUploadMiniature = scopeResolu.canUploadMiniature
-  // Description adaptée au scope : l'équipement reste à un seul niveau (catégorie
-  // racine), la gamme distingue catégorie racine et sous-catégorie.
+  // Description adaptée au scope : modèles d'équipement et gammes distinguent
+  // catégorie racine et sous-catégorie (deux niveaux, 193).
   const compactDescription =
     scope === 'gamme'
       ? parentId
         ? 'Une sous-catégorie, rattachée à sa catégorie de gammes parente.'
         : 'Une catégorie racine pour organiser tes gammes.'
-      : scope === 'parc'
+      : scope === 'equipement'
         ? parentId
-          ? 'Une sous-catégorie rattachée à une catégorie d’équipements.'
-          : 'Regroupez vos équipements par grande famille (CVC, électricité, plomberie…).'
-        : scope === 'operation'
-          ? 'Une catégorie pour ranger tes modèles d’opération.'
+          ? 'Une sous-catégorie, rangée dans sa catégorie de modèles.'
           : 'Une catégorie pour ranger tes modèles d’équipement.'
+        : scope === 'parc'
+          ? parentId
+            ? 'Une sous-catégorie rattachée à une catégorie d’équipements.'
+            : 'Regroupez vos équipements par grande famille (CVC, électricité, plomberie…).'
+          : scope === 'operation'
+            ? 'Une catégorie pour ranger tes modèles d’opération.'
+            : 'Une catégorie pour ranger tes modèles d’équipement.'
   // Sous-catégorie = présence d'un parent (catégorie existante ou présélection) :
   // adapte le titre (« catégorie » vs « sous-catégorie »).
   const estSousCat = (categorie?.parent_id ?? preset?.parent_id) != null

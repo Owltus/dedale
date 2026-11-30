@@ -92,6 +92,7 @@ export function ModelesEquipementsPanel({
         c.est_actif && (c.scope === 'equipement' || c.scope === 'mixte')
       }
       categoryPresetScope="equipement"
+      sousCategories
       copier={(args) => copierModele.mutateAsync(args)}
       exportTitre="Copier le modèle vers un site"
       exportResume={(m) => (
@@ -170,7 +171,14 @@ export function ModelesEquipementsPanel({
           open={open}
           onOpenChange={onOpenChange}
           modele={modele}
-          categories={cats.map((c) => ({ id: c.id, nom: c.nom }))}
+          // Un modèle se range dans une SOUS-catégorie (193) : options = les
+          // sous-catégories, libellées « Racine › Sous-catégorie ».
+          categories={cats
+            .filter((c) => c.parent_id !== null)
+            .map((c) => ({
+              id: c.id,
+              nom: `${cats.find((p) => p.id === c.parent_id)?.nom ?? ''} › ${c.nom}`,
+            }))}
           canEntreprise={canEntreprise}
           // Édition : ancrer la portée sur le site PROPRE du modèle (une copie de
           // site peut vivre dans une catégorie commune) ; création : la catégorie.
