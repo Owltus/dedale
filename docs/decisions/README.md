@@ -48,3 +48,4 @@ Ce que ça implique (avantages, limites, ce qu'on s'interdit).
 - [0016 — Synchro Dmbook ⇄ Dédale : Dmbook fait foi, Dédale s'adapte](0016-synchro-dmbook.md)
 - [0017 — Garde-fous permanents : une commande de santé, des hooks git et une CI](0017-garde-fous-permanents.md)
 - [0018 — Déployer une flotte d'équipements en une transaction, annulable par lot](0018-deploiement-equipements.md)
+- [0019 — Le N+2 a deux issues : Confirmé avec autorisation de continuer, ou Préconfirmé à reconfirmer](0019-n2-deux-issues-autorisation-de-continuer.md)
