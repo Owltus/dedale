@@ -65,6 +65,8 @@ export const REGLES_METIER: Record<string, string> = {
 
   // ── Lieux, Bibliothèque, parc (lecture) ──
   fiche_lieu: 'Pour « qu’y a-t-il dans la 214 ? » : lieux pour la trouver, puis fiche_lieu.',
+  synthese:
+    'Pour « qu’est-ce qui est en place dans le bâtiment / le R+2 ? » ou « quels locaux n’ont pas d’éclairage ? » : UN appel donne, par bâtiment et par niveau, le nombre d’équipements de chaque flotte et les locaux sans équipement. Pour le détail d’un lieu, fiche_lieu.',
   bibliotheque:
     'Ne présente jamais un modèle commun non installé comme utilisable sur le site : il faut d’abord l’installer (installer_modele).',
 

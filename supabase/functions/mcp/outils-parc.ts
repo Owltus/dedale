@@ -25,6 +25,7 @@ import {
   STATUT_OT,
 } from './commun.ts'
 import { caracteristiques, gabarit, nomEquipement } from './caracteristiques.ts'
+import { correspond, type EquipementLigne as EquipementSynthese, type LocalLigne, synthesePar } from './synthese.ts'
 
 type Site = { id: string; nom: string }
 
@@ -785,4 +786,75 @@ const ficheLieu: Outil = {
   },
 }
 
-export const OUTILS_PARC: Outil[] = [lieux, ficheLieu, equipements, flottes, bibliotheque]
+// ─── Synthèse (option A, 30/11/2026) ────────────────────────────────────────
+
+const synthese: Outil = {
+  name: 'synthese',
+  title: 'Synthèse des équipements par lieu',
+  description:
+    'Factuel : pour chaque bâtiment et niveau du site, le nombre d’équipements de chaque flotte (sous-catégorie de parc), le total, et les locaux SANS équipement (noms). ' +
+    'Pour savoir ce qui est en place et ce qui manque (ex. « quels locaux n’ont aucun éclairage ? » : regarder les flottes d’éclairage). Lecture seule, un seul appel. ' +
+    'Le détail d’un lieu ou d’un équipement : outils lieux et equipements.',
+  inputSchema: {
+    type: 'object',
+    additionalProperties: false,
+    properties: {
+      site: { type: 'string' },
+      batiment: { type: 'string', description: 'Tout ou partie du nom du bâtiment' },
+      niveau: { type: 'string', description: 'Tout ou partie du nom du niveau (ex. « R+2 », « RDC »)' },
+    },
+  },
+  annotations: LECTURE,
+  schema: z.object({
+    site,
+    batiment: z.string().max(120).optional(),
+    niveau: z.string().max(60).optional(),
+  }).strict(),
+  run: async (a: { site?: string; batiment?: string; niveau?: string }, ctx: Contexte) => {
+    const sites = await sitesCibles(ctx, a.site)
+    const ids = sites.map((s) => s.id)
+    const { lignes: locaux, tronque: tronqueLocaux } = await toutesLesLignes<{
+      id: string
+      nom: string
+      niveaux: { id: string; nom: string; batiments: { id: string; nom: string } }
+    }>((de, jusqua) =>
+      ctx.supabase.from('locaux')
+        .select('id, nom, niveaux!inner(id, nom, batiments!inner(id, nom, site_id))')
+        .in('niveaux.batiments.site_id', ids)
+        .order('id')
+        .range(de, jusqua), PLAFOND_LIEUX)
+    const { lignes: eqs, tronque: tronqueEq } = await toutesLesLignes<
+      { local_id: string | null; categorie_nom: string | null }
+    >(
+      (de, jusqua) =>
+        ctx.supabase.from('v_equipements_complet')
+          .select('local_id, categorie_nom')
+          .in('site_id', ids)
+          .order('id')
+          .range(de, jusqua),
+      PLAFOND_EQUIPEMENTS_FLOTTES,
+    )
+    const lieux: LocalLigne[] = locaux
+      .map((l) => ({
+        id: l.id,
+        nom: l.nom,
+        niveau: {
+          id: l.niveaux.id,
+          nom: l.niveaux.nom,
+          batiment: { id: l.niveaux.batiments.id, nom: l.niveaux.batiments.nom },
+        },
+      }))
+      .filter((l) => correspond(l.niveau.batiment.nom, a.batiment) && correspond(l.niveau.nom, a.niveau))
+    const equipements: EquipementSynthese[] = eqs.map((e) => ({
+      local_id: e.local_id,
+      flotte: e.categorie_nom ?? 'Sans flotte',
+    }))
+    return {
+      site: sites.map((s) => s.nom).join(', '),
+      partiel: tronqueLocaux || tronqueEq,
+      batiments: synthesePar(lieux, equipements),
+    }
+  },
+}
+
+export const OUTILS_PARC: Outil[] = [lieux, ficheLieu, equipements, flottes, bibliotheque, synthese]
