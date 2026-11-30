@@ -24,6 +24,8 @@ export interface FlotteDeployable {
   /** Clé de la caractéristique « valeur principale » (nom du lieu par défaut). */
   valeurPrincipale: string | null
   modeleId: string | null
+  /** Vignette de la flotte : sans elle, ses équipements n'en ont pas non plus. */
+  miniatureId: string | null
 }
 
 /**
@@ -47,6 +49,7 @@ export function flottesDeployables(
       categorie: parent.nom,
       valeurPrincipale: c.valeur_principale,
       modeleId: c.modele_equipement_id,
+      miniatureId: c.miniature_id,
     })
   }
   return out.sort(

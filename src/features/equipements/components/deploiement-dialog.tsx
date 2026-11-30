@@ -452,6 +452,7 @@ function AssistantDeploiement({
       {etape === 'apercu' && apercu && (
         <ApercuDuDeploiement
           apercu={apercu.resultat}
+          sansVignette={flotte !== null && flotte.miniatureId === null}
           ignorerDoublons={ignorerDoublons}
           recalcul={apercuMut.isPending}
           onIgnorerDoublons={(v) => {
@@ -470,11 +471,14 @@ const DOUBLONS_LISTES = 8
 /** L'aperçu TEL QUE RENDU par la base : chiffres, répartition, exemples, plans. */
 function ApercuDuDeploiement({
   apercu,
+  sansVignette,
   ignorerDoublons,
   recalcul,
   onIgnorerDoublons,
 }: {
   apercu: ApercuDeploiement
+  /** La flotte n'a pas de vignette : ses équipements seraient sans image. */
+  sansVignette: boolean
   ignorerDoublons: boolean
   recalcul: boolean
   onIgnorerDoublons: (v: boolean) => void
@@ -486,6 +490,12 @@ function ApercuDuDeploiement({
       <InfoNote icon={Info}>
         Aperçu calculé par la base : rien n’est encore enregistré.
       </InfoNote>
+      {sansVignette && (
+        <InfoNote icon={Info}>
+          Cette famille n’a pas de vignette : les équipements créés seront sans
+          image. Ajoute-la à la famille pour qu’ils la reprennent.
+        </InfoNote>
+      )}
       <div className="space-y-1">
         <p className="text-base font-medium">
           {apercu.aCreer === 0
