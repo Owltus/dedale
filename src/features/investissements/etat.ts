@@ -55,10 +55,21 @@ export const ID_REALISE = 3
 export const ID_REFUSE = 4
 /** « Prévalidé » (150) : le 1er accord, en attente de confirmation. */
 export const ID_PREVALIDE = 5
+/**
+ * « Préconfirmé » (192) : le 2e accord avec DEMANDE DE RECONFIRMATION — le N+2
+ * dit oui, mais la dépense doit être revalidée avant d'être engagée. Ce n'est
+ * pas une confirmation : le budget n'est pas accordé « pour de bon ».
+ */
+export const ID_PRECONFIRME = 6
 
-/** Prévalidé, confirmé ou réalisé : le 1er accord est acquis. */
+/** Prévalidé, préconfirmé, confirmé ou réalisé : le 1er accord est acquis. */
 export function estPrevalideOuPlus(id: number): boolean {
-  return id === ID_PREVALIDE || id === ID_VALIDE || id === ID_REALISE
+  return (
+    id === ID_PREVALIDE ||
+    id === ID_PRECONFIRME ||
+    id === ID_VALIDE ||
+    id === ID_REALISE
+  )
 }
 
 /** Confirmé ou réalisé : le 2e accord est acquis. */
@@ -89,6 +100,7 @@ export function refusAuNiveau2(
 const LABELS_DEFAUT: Record<number, string> = {
   [ID_DEMANDE]: 'Proposition',
   [ID_PREVALIDE]: 'Prévalidé',
+  [ID_PRECONFIRME]: 'Préconfirmé',
   [ID_VALIDE]: 'Confirmé',
   [ID_REALISE]: 'Réalisé',
   [ID_REFUSE]: 'Refusé',
@@ -111,6 +123,7 @@ export type StadeCapex =
   | 'projet'
   | 'devis'
   | 'prevalide'
+  | 'preconfirme'
   | 'valide'
   | 'realise'
   | 'refuse'
@@ -119,6 +132,7 @@ export function stadeProjet(
   p: Pick<Investissement, 'statut_capex_id'> & { devis: readonly unknown[] },
 ): StadeCapex {
   if (p.statut_capex_id === ID_PREVALIDE) return 'prevalide'
+  if (p.statut_capex_id === ID_PRECONFIRME) return 'preconfirme'
   if (p.statut_capex_id === ID_VALIDE) return 'valide'
   if (p.statut_capex_id === ID_REALISE) return 'realise'
   if (p.statut_capex_id === ID_REFUSE) return 'refuse'
@@ -129,7 +143,8 @@ const TONS_STADE: Record<StadeCapex, StatusTone> = {
   projet: 'neutral', // gris : rien que l'idée
   devis: 'violet', // devis reçus, choisis ou non
   prevalide: 'yellow', // jaune : 1er accord, attend la confirmation
-  valide: 'info', // bleu : confirmé, pas encore fait
+  preconfirme: 'orange', // orange : 2e accord, mais à reconfirmer avant d'engager
+  valide: 'info', // bleu : confirmé avec autorisation de continuer, pas encore fait
   realise: 'success', // vert : fini
   refuse: 'destructive', // rouge : refusé ou abandonné
 }
@@ -218,6 +233,8 @@ export function totauxAnnee(invs: readonly ProjetMontant[]): TotauxAnnee {
 export type CleActionCapex =
   | 'prevalider'
   | 'deprevalider'
+  | 'preconfirmer'
+  | 'retirerAutorisation'
   | 'valider'
   | 'devalider'
   | 'refuser'
@@ -264,11 +281,18 @@ export interface SchemaCapex {
   refuse2: CaseCapex
   /** Report au niveau de la confirmation : l'an prochain, toujours prévalidé. */
   reporte2: CaseCapex
+  /**
+   * Préconfirmé (192) : le 2e accord avec demande de RECONFIRMATION avant
+   * d'engager la dépense. Une des deux issues du N+2, avec « Confirmé ».
+   */
+  preconfirme: CaseCapex
   fleches: {
     /** De la décision vers « Prévalidé » (la fourche). */
     versPrevalide: EtatFlecheCapex
-    /** De « Prévalidé » vers « Confirmé ». */
+    /** De « Prévalidé » vers « Confirmé » (avec autorisation de continuer). */
     versValide: EtatFlecheCapex
+    /** De « Prévalidé » vers « Préconfirmé » (192). */
+    versPreconfirme: EtatFlecheCapex
     versRefuse: EtatFlecheCapex
     versReporte: EtatFlecheCapex
     versRealise: EtatFlecheCapex
@@ -279,23 +303,26 @@ export interface SchemaCapex {
 }
 
 /**
- * SCHÉMA DE LA FICHE (138, 150, demandes PO) — façon organigramme Mermaid :
+ * SCHÉMA DE LA FICHE (138, 150, 192, demandes PO) — organigramme :
  *
  *                     Proposition
  *            ┌───────────┼───────────┐
  *         Refusé     Prévalidé    Reporter à N+1
- *            ┌───────────┼───────────┐
- *         Refusé      Confirmé    Reporter à N+1
- *                        │
- *                     Réalisé
+ *            ┌─────────┬┴─────────┬───────────┐
+ *         Refusé   Préconfirmé  Confirmé   Reporter à N+1
+ *                  (reconfirmer) (autorisation de continuer)
+ *                                  │
+ *                               Réalisé
  *
- * Deux niveaux d'accord (150, demandes PO du 12/11/2026), et à CHACUN on
- * peut refuser ou reporter : le 2e accord peut échouer. Refuser à la
- * confirmation garde la trace de la prévalidation ; y reporter envoie le
- * projet l'an prochain, toujours prévalidé. On ne CONFIRME qu'un projet
- * prévalidé — ou refusé, pour rattraper une erreur (152) —, on ne RÉALISE
- * qu'un projet confirmé. Chaque accord est un interrupteur : recliquer sa
- * case le retire. Rien ne s'efface en route (mémoire, 152).
+ * Deux niveaux d'accord (150). Au N+2, le dirigeant a DEUX issues (192) :
+ * - « Confirmé » avec AUTORISATION DE CONTINUER : il donne toute autorité pour
+ *   signer et valider les devis, y compris en cas de casse ou de panne, sans
+ *   revenir vers lui ;
+ * - « Préconfirmé » avec DEMANDE DE RECONFIRMATION : il dit oui, mais la
+ *   dépense doit être revalidée avant d'être engagée.
+ * Un Confirmé peut RETOMBER en Préconfirmé (retrait de l'autorisation). À
+ * chaque niveau on peut aussi refuser ou reporter. Rien ne s'efface en route
+ * (mémoire, 152).
  *
  * `refusApresPrevalidation` : le projet refusé l'a été au 2e niveau (il
  * garde sa date de prévalidation).
@@ -318,6 +345,7 @@ export function schemaCapex(
   const connu = [
     ID_DEMANDE,
     ID_PREVALIDE,
+    ID_PRECONFIRME,
     ID_VALIDE,
     ID_REALISE,
     ID_REFUSE,
@@ -326,8 +354,8 @@ export function schemaCapex(
     statutId === ID_PREVALIDE
       ? // 2e clic : retire la prévalidation, retour en proposition.
         { cle: 'deprevalider', statutId: ID_DEMANDE, annee }
-      : statutId === ID_VALIDE
-        ? // Revenir à « Prévalidé » = retirer la confirmation.
+      : statutId === ID_VALIDE || statutId === ID_PRECONFIRME
+        ? // Revenir à « Prévalidé » = retirer le 2e accord.
           { cle: 'devalider', statutId: ID_PREVALIDE, annee }
         : {
             // Réalisé, ou refusé à la confirmation : on y revient, la date
@@ -336,15 +364,26 @@ export function schemaCapex(
             statutId: ID_PREVALIDE,
             annee,
           }
-  // « Confirmé » s'atteint depuis « Prévalidé » (passage obligatoire), ou
-  // depuis « Refusé » pour rattraper un refus de travers (demande PO du
-  // 12/11/2026) : les deux accords sont alors donnés d'un coup.
+  // « Préconfirmé » (192) : depuis « Prévalidé » (ou un refus rattrapé au 2e
+  // niveau), ou, depuis « Confirmé », retirer l'autorisation de continuer.
+  const preconfirme: ActionCapex | null =
+    statutId === ID_PRECONFIRME
+      ? null
+      : statutId === ID_VALIDE
+        ? { cle: 'retirerAutorisation', statutId: ID_PRECONFIRME, annee }
+        : statutId === ID_PREVALIDE || refus2
+          ? { cle: 'preconfirmer', statutId: ID_PRECONFIRME, annee }
+          : null
+  // « Confirmé » (avec autorisation de continuer) s'atteint depuis « Prévalidé »
+  // ou « Préconfirmé » (reconfirmation), ou depuis « Refusé » pour rattraper un
+  // refus de travers (demande PO du 12/11/2026) : les deux accords sont alors
+  // donnés d'un coup, l'autorisation avec eux.
   const valide: ActionCapex | null =
     statutId === ID_VALIDE
-      ? { cle: 'devalider', statutId: ID_PREVALIDE, annee }
+      ? null
       : statutId === ID_REALISE
         ? { cle: 'rouvrir', statutId: ID_VALIDE, annee }
-        : statutId === ID_PREVALIDE || refus
+        : statutId === ID_PREVALIDE || statutId === ID_PRECONFIRME || refus
           ? { cle: 'valider', statutId: ID_VALIDE, annee }
           : null
   const caseRefus = (
@@ -375,8 +414,14 @@ export function schemaCapex(
     prevalide: {
       libelle: nomStatutCapex(ID_PREVALIDE, noms),
       statutId: ID_PREVALIDE,
-      etat: etat(ID_PREVALIDE, confirmeOuPlus || refus2),
+      etat: etat(ID_PREVALIDE, prevalideOuPlus || refus2),
       action: prevalide,
+    },
+    preconfirme: {
+      libelle: nomStatutCapex(ID_PRECONFIRME, noms),
+      statutId: ID_PRECONFIRME,
+      etat: etat(ID_PRECONFIRME, false),
+      action: preconfirme,
     },
     valide: {
       libelle: nomStatutCapex(ID_VALIDE, noms),
@@ -415,6 +460,7 @@ export function schemaCapex(
     fleches: {
       versPrevalide: niveau2 ? 'ok' : 'libre',
       versValide: confirmeOuPlus ? 'ok' : 'libre',
+      versPreconfirme: statutId === ID_PRECONFIRME ? 'ok' : 'libre',
       versRefuse: refus1 ? 'refus' : 'libre',
       versReporte: 'libre',
       versRealise: statutId === ID_REALISE ? 'ok' : 'libre',
@@ -423,7 +469,6 @@ export function schemaCapex(
     },
   }
 }
-
 /** Ligne de l'historique des décisions (journal 138) utile aux dates. */
 export type DecisionCapex = Pick<
   Database['public']['Tables']['investissements_decisions']['Row'],
@@ -593,14 +638,21 @@ export interface PartBudget {
 
 /**
  * Répartition d'un budget par statut, pour sa barre (demande PO du
- * 10/11/2026), dans l'ordre du parcours : Réalisé, Confirmé, Prévalidé, Proposition,
- * Refusé. Montant d'un projet = `montantProjet`. Les statuts sans projet
+ * 10/11/2026), dans l'ordre du parcours : Réalisé, Confirmé, Préconfirmé (192),
+ * Prévalidé, Proposition, Refusé. Montant d'un projet = `montantProjet`. Les statuts sans projet
  * sont omis.
  */
 export function repartitionBudget(
   invs: readonly ProjetMontant[],
 ): PartBudget[] {
-  const ordre = [ID_REALISE, ID_VALIDE, ID_PREVALIDE, ID_DEMANDE, ID_REFUSE]
+  const ordre = [
+    ID_REALISE,
+    ID_VALIDE,
+    ID_PRECONFIRME,
+    ID_PREVALIDE,
+    ID_DEMANDE,
+    ID_REFUSE,
+  ]
   const parts = new Map(
     ordre.map((id) => [id, { statutId: id, montant: 0, nb: 0 }]),
   )

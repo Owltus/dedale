@@ -6,6 +6,7 @@ import {
   annulationReport,
   datesCapex,
   ID_DEMANDE,
+  ID_PRECONFIRME,
   ID_PREVALIDE,
   ID_REALISE,
   ID_REFUSE,
@@ -36,13 +37,14 @@ const TIRAGES = { numRuns: 1000, seed: 42 } as const
 const IDS_CONNUS = [
   ID_DEMANDE,
   ID_PREVALIDE,
+  ID_PRECONFIRME,
   ID_VALIDE,
   ID_REALISE,
   ID_REFUSE,
 ] as const
 const idConnu = fc.constantFrom(...IDS_CONNUS)
 /** Ids hors seed : ce qu'une donnée abîmée produirait. */
-const idInconnu = fc.integer({ min: 6, max: 500 })
+const idInconnu = fc.integer({ min: 7, max: 500 })
 const annee = fc.integer({ min: 2000, max: 2099 })
 
 const SANS_REFERENTIEL = new Map<number, string>()
@@ -66,10 +68,17 @@ describe('nomStatutCapex — totalité', () => {
     expect(nomStatutCapex(77, SANS_REFERENTIEL)).toBe('Statut 77')
   })
 
-  it('les cinq libellés par défaut', () => {
+  it('les six libellés par défaut', () => {
     expect(
       IDS_CONNUS.map((id) => nomStatutCapex(id, SANS_REFERENTIEL)),
-    ).toEqual(['Proposition', 'Prévalidé', 'Confirmé', 'Réalisé', 'Refusé'])
+    ).toEqual([
+      'Proposition',
+      'Prévalidé',
+      'Préconfirmé',
+      'Confirmé',
+      'Réalisé',
+      'Refusé',
+    ])
   })
 })
 
@@ -85,6 +94,7 @@ describe('schemaCapex — organigramme vertical cliquable', () => {
       sc.reporte,
       sc.refuse2,
       sc.reporte2,
+      sc.preconfirme,
     ]
   }
 
@@ -98,7 +108,6 @@ describe('schemaCapex — organigramme vertical cliquable', () => {
       // Seule « Proposition » est inerte.
       if (id === ID_REALISE || id === ID_REFUSE) expect(a?.statutId).toBe(id)
       else if (id === ID_PREVALIDE) expect(a?.statutId).toBe(ID_DEMANDE)
-      else if (id === ID_VALIDE) expect(a?.statutId).toBe(ID_PREVALIDE)
       else expect(a).toBeNull()
     }
   })
@@ -116,6 +125,7 @@ describe('schemaCapex — organigramme vertical cliquable', () => {
           sc.reporte,
           sc.refuse2,
           sc.reporte2,
+          sc.preconfirme,
         ]) {
           if (c.etat === 'actuel') continue
           // Passage obligé (150) : Confirmé seulement depuis Prévalidé (ou
@@ -132,7 +142,13 @@ describe('schemaCapex — organigramme vertical cliquable', () => {
             expect(c.action).toBeNull()
             continue
           }
-          const niveau2 = c === sc.refuse2 || c === sc.reporte2
+          // Le Préconfirmé n'a pas d'action depuis Réalisé (on ne revient pas en arrière).
+          if (c === sc.preconfirme && id === ID_REALISE) {
+            expect(c.action).toBeNull()
+            continue
+          }
+          const niveau2 =
+            c === sc.refuse2 || c === sc.reporte2 || c === sc.preconfirme
           if (niveau2 && (id === ID_DEMANDE || id === ID_REFUSE)) {
             expect(c.action).toBeNull()
             continue
@@ -180,16 +196,40 @@ describe('schemaCapex — organigramme vertical cliquable', () => {
       statutId: ID_DEMANDE,
       annee: 2026,
     })
-    expect(sc(ID_VALIDE).valide.action).toEqual({
-      cle: 'devalider',
-      statutId: ID_PREVALIDE,
-      annee: 2026,
-    })
+    // Confirmé : la case est déjà là, elle ne fait rien (le retrait de
+    // l'autorisation passe par la case Préconfirmé, 192).
+    expect(sc(ID_VALIDE).valide.action).toBeNull()
     // Confirmé : revenir sur « Prévalidé » = retirer la confirmation.
     expect(sc(ID_VALIDE).prevalide.action?.cle).toBe('devalider')
     expect(sc(ID_VALIDE).realise.action?.cle).toBe('realiser')
     expect(sc(ID_DEMANDE).refuse.action?.cle).toBe('refuser')
     expect(sc(ID_REFUSE).demande.action?.cle).toBe('relancer')
+  })
+
+  it('le N+2 a deux issues : Préconfirmé (à reconfirmer) ou Confirmé (autorisation de continuer)', () => {
+    const sc = (id: number) => schemaCapex(id, 2026, SANS_REFERENTIEL)
+    expect(sc(ID_PREVALIDE).preconfirme.action).toEqual({
+      cle: 'preconfirmer',
+      statutId: ID_PRECONFIRME,
+      annee: 2026,
+    })
+    expect(sc(ID_PRECONFIRME).valide.action).toEqual({
+      cle: 'valider',
+      statutId: ID_VALIDE,
+      annee: 2026,
+    })
+    expect(sc(ID_VALIDE).preconfirme.action).toEqual({
+      cle: 'retirerAutorisation',
+      statutId: ID_PRECONFIRME,
+      annee: 2026,
+    })
+    expect(sc(ID_PRECONFIRME).preconfirme.etat).toBe('actuel')
+    expect(sc(ID_PRECONFIRME).prevalide.etat).toBe('fait')
+    expect(sc(ID_PRECONFIRME).prevalide.action?.cle).toBe('devalider')
+    // Un Préconfirmé ne compte pas comme confirmé : pas d'accord définitif.
+    expect(sc(ID_PRECONFIRME).valide.etat).toBe('libre')
+    expect(sc(ID_PREVALIDE).preconfirme.etat).toBe('libre')
+    expect(sc(ID_VALIDE).preconfirme.etat).toBe('libre')
   })
 
   it('les cases passées sont cochées : chaque accord une fois dépassé', () => {
@@ -208,6 +248,7 @@ describe('schemaCapex — organigramme vertical cliquable', () => {
     const f = (id: number) => schemaCapex(id, 2026, SANS_REFERENTIEL).fleches
     expect(f(ID_DEMANDE)).toEqual({
       versPrevalide: 'libre',
+      versPreconfirme: 'libre',
       versValide: 'libre',
       versRefuse: 'libre',
       versReporte: 'libre',
@@ -219,8 +260,14 @@ describe('schemaCapex — organigramme vertical cliquable', () => {
       versPrevalide: 'ok',
       versValide: 'libre',
     })
+    expect(f(ID_PRECONFIRME)).toMatchObject({
+      versPrevalide: 'ok',
+      versPreconfirme: 'ok',
+      versValide: 'libre',
+    })
     expect(f(ID_VALIDE)).toMatchObject({
       versPrevalide: 'ok',
+      versPreconfirme: 'libre',
       versValide: 'ok',
     })
     expect(f(ID_REALISE)).toMatchObject({

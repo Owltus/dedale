@@ -1905,6 +1905,8 @@ export type Database = {
         Row: {
           annee_budget: number
           arrete_by: string | null
+          autorisation_poursuite_le: string | null
+          autorisation_poursuite_par: string | null
           bilan: string | null
           cloture_by: string | null
           created_at: string
@@ -1926,6 +1928,8 @@ export type Database = {
         Insert: {
           annee_budget?: number
           arrete_by?: string | null
+          autorisation_poursuite_le?: string | null
+          autorisation_poursuite_par?: string | null
           bilan?: string | null
           cloture_by?: string | null
           created_at?: string
@@ -1947,6 +1951,8 @@ export type Database = {
         Update: {
           annee_budget?: number
           arrete_by?: string | null
+          autorisation_poursuite_le?: string | null
+          autorisation_poursuite_par?: string | null
           bilan?: string | null
           cloture_by?: string | null
           created_at?: string
@@ -1966,6 +1972,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "investissements_autorisation_poursuite_par_fkey"
+            columns: ["autorisation_poursuite_par"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "investissements_arrete_by_fkey"
             columns: ["arrete_by"]

@@ -5,6 +5,7 @@ import {
   Check,
   CircleCheck,
   CircleX,
+  Hourglass,
   Inbox,
   PackageCheck,
   type LucideIcon,
@@ -38,7 +39,15 @@ import {
 
 type Orientation = 'h' | 'v'
 
-const POSITIONS = ['16.667%', '50%', '83.333%'] as const
+/**
+ * Emplacements des flèches d'une fourche : TROIS à la décision (Refusé,
+ * Prévalidé, Reporter), QUATRE au N+2 (192 : Refusé, Préconfirmé, Confirmé,
+ * Reporter). Centres égaux à l'intérieur de la colonne.
+ */
+const POSITIONS: Record<3 | 4, readonly string[]> = {
+  3: ['16.667%', '50%', '83.333%'],
+  4: ['12.5%', '37.5%', '62.5%', '87.5%'],
+} as const
 
 /**
  * Teinte d'une branche, même quand elle n'est pas empruntée : vert vers la
@@ -124,10 +133,13 @@ function Pointe({
 function Liens({
   orientation,
   liens,
+  nombre = 3,
 }: {
   orientation: Orientation
+  /** Nombre d'emplacements de la fourche (3, ou 4 au N+2). */
+  nombre?: 3 | 4
   liens: {
-    vers: 0 | 1 | 2
+    vers: number
     etat: EtatFlecheCapex
     teinte?: Teinte
     estompe?: boolean
@@ -142,7 +154,11 @@ function Liens({
     <>
       <svg
         aria-hidden
-        viewBox={h ? '0 0 100 300' : '0 0 300 100'}
+        viewBox={
+          h
+            ? `0 0 100 ${String(nombre * 100)}`
+            : `0 0 ${String(nombre * 100)} 100`
+        }
         preserveAspectRatio="none"
         className={cn(
           // Taille EXPLICITE : un <svg> en position absolue ne s'étire pas
@@ -155,9 +171,10 @@ function Liens({
       >
         {ordonnes.map(({ vers, etat, teinte, estompe }) => {
           const y = 50 + vers * 100
+          const milieu = (nombre * 100) / 2
           const d = h
-            ? `M0 150 C55 150 45 ${String(y)} 100 ${String(y)}`
-            : `M150 0 C150 55 ${String(y)} 45 ${String(y)} 100`
+            ? `M0 ${String(milieu)} C55 ${String(milieu)} 45 ${String(y)} 100 ${String(y)}`
+            : `M${String(milieu)} 0 C${String(milieu)} 55 ${String(y)} 45 ${String(y)} 100`
           const t = styleTrait(etat, teinte)
           return (
             <path
@@ -178,7 +195,7 @@ function Liens({
         <Pointe
           key={vers}
           orientation={orientation}
-          position={POSITIONS[vers]}
+          position={POSITIONS[nombre][vers] ?? '50%'}
           etat={etat}
           teinte={teinte}
           estompe={estompe}
@@ -191,6 +208,7 @@ function Liens({
 const ICONES = {
   demande: Inbox,
   prevalide: CircleCheck,
+  preconfirme: Hourglass,
   valide: BadgeCheck,
   realise: PackageCheck,
   refuse: CircleX,
@@ -421,11 +439,15 @@ function TuileCase({
               ? c.libelle
               : action.cle === 'deprevalider'
                 ? 'Retirer la prévalidation'
-                : action.cle === 'devalider' && actuel
-                  ? 'Retirer la confirmation'
-                  : actuel
-                    ? `Modifier « ${c.libelle} »`
-                    : `Passer à « ${c.libelle} »`
+                : action.cle === 'retirerAutorisation'
+                  ? "Retirer l'autorisation de continuer"
+                  : action.cle === 'preconfirmer'
+                    ? 'Préconfirmer : reconfirmation demandée'
+                    : action.cle === 'devalider' && actuel
+                      ? 'Retirer la confirmation'
+                      : actuel
+                        ? `Modifier « ${c.libelle} »`
+                        : `Passer à « ${c.libelle} »`
         }
         style={actuel && c.statutId ? styleActuel() : undefined}
         aria-current={actuel ? 'step' : undefined}
@@ -439,11 +461,13 @@ function TuileCase({
               ? 'hover:border-warning'
               : cle === 'prevalide'
                 ? 'hover:border-yellow/70'
-                : cle === 'valide'
-                  ? 'hover:border-info/60'
-                  : cle === 'realise'
-                    ? 'hover:border-success/60'
-                    : 'hover:border-muted-foreground/60',
+                : cle === 'preconfirme'
+                  ? 'hover:border-orange/60'
+                  : cle === 'valide'
+                    ? 'hover:border-info/60'
+                    : cle === 'realise'
+                      ? 'hover:border-success/60'
+                      : 'hover:border-muted-foreground/60',
         )}
       >
         {contenu}
@@ -511,14 +535,15 @@ interface PropsSchema {
 const auNiveau2 = (schema: Schema) => schema.prevalide.etat !== 'libre'
 
 /** Ne garde que la branche du milieu quand le niveau n'est pas le bon. */
-const seulementSuite = <T extends { vers: 0 | 1 | 2 }>(
+const seulementSuite = <T extends { vers: number }>(
   liens: T[],
   garder: boolean,
-) => (garder ? liens : liens.filter((l) => l.vers === 1))
+  suite: number,
+) => (garder ? liens : liens.filter((l) => l.vers === suite))
 
 /** Liens de la fourche qui part de la sélection. */
 function liensFourche(schema: Schema) {
-  return seulementSuite(liensFourche1(schema), !auNiveau2(schema))
+  return seulementSuite(liensFourche1(schema), !auNiveau2(schema), 1)
 }
 
 function liensFourche1(schema: Schema) {
@@ -550,6 +575,7 @@ function estompees(schema: Schema): Set<CleCase> {
   if (schema.refuse.etat === 'actuel')
     return new Set([
       'prevalide',
+      'preconfirme',
       'valide',
       'realise',
       'reporte',
@@ -557,16 +583,23 @@ function estompees(schema: Schema): Set<CleCase> {
       'reporte2',
     ])
   if (schema.refuse2.etat === 'actuel')
-    return new Set(['refuse', 'reporte', 'valide', 'realise', 'reporte2'])
+    return new Set([
+      'refuse',
+      'reporte',
+      'preconfirme',
+      'valide',
+      'realise',
+      'reporte2',
+    ])
   if (schema.valide.etat !== 'libre')
-    return new Set(['refuse', 'reporte', 'refuse2', 'reporte2'])
+    return new Set(['refuse', 'reporte', 'refuse2', 'reporte2', 'preconfirme'])
   if (schema.prevalide.etat !== 'libre') return new Set(['refuse', 'reporte'])
   return new Set()
 }
 
 /** Liens de la 2e fourche, qui part de « Prévalidé » (150). */
 function liensFourche2(schema: Schema) {
-  return seulementSuite(liensFourche2Tous(schema), auNiveau2(schema))
+  return seulementSuite(liensFourche2Tous(schema), auNiveau2(schema), 2)
 }
 
 function liensFourche2Tous(schema: Schema) {
@@ -579,9 +612,14 @@ function liensFourche2Tous(schema: Schema) {
       teinte: 'refus' as const,
       estompe: e.has('refuse2'),
     },
-    { vers: 1 as const, etat: f.versValide, estompe: e.has('valide') },
     {
-      vers: 2 as const,
+      vers: 1 as const,
+      etat: f.versPreconfirme,
+      estompe: e.has('preconfirme'),
+    },
+    { vers: 2 as const, etat: f.versValide, estompe: e.has('valide') },
+    {
+      vers: 3 as const,
       etat: f.versReporte2,
       teinte: 'report' as const,
       estompe: e.has('reporte2'),
@@ -763,7 +801,7 @@ function SchemaHorizontal({
   return (
     <div
       className="mx-auto grid w-full max-w-[96rem] grid-cols-[minmax(0,1.15fr)_minmax(2rem,0.25fr)_minmax(0,1.1fr)_minmax(8.5rem,0.7fr)_minmax(0,1fr)_minmax(2rem,0.25fr)_minmax(0,1fr)_minmax(2rem,0.25fr)_minmax(0,1fr)]"
-      style={{ minHeight: `${String(Math.max(k, 3) * RANGEE_REM)}rem` }}
+      style={{ minHeight: `${String(Math.max(k, 4) * RANGEE_REM)}rem` }}
     >
       {/* 1. La proposition, avec son texte. */}
       <div className={cellule}>{case_('demande')}</div>
@@ -829,24 +867,27 @@ function SchemaHorizontal({
 
       {/* 6. Prévalidé → Refusé / Confirmé / Reporter (150). */}
       <div className="relative">
-        <Liens orientation="h" liens={liensFourche2(schema)} />
+        <Liens orientation="h" nombre={4} liens={liensFourche2(schema)} />
       </div>
-      <div className="grid grid-rows-3">
+      <div className="grid grid-rows-4">
         <div className={cellule}>{n2 && case_('refuse2')}</div>
+        <div className={cellule}>{n2 && case_('preconfirme')}</div>
         <div className={cellule}>{case_('valide')}</div>
         <div className={cellule}>{n2 && case_('reporte2')}</div>
       </div>
 
       {/* 7. Confirmé → Réalisé. */}
-      <div className="relative">
-        <LienSuite
-          orientation="h"
-          etat={schema.fleches.versRealise}
-          estompe={e.has('realise')}
-        />
+      <div className="grid grid-rows-4">
+        <div className="relative row-start-3">
+          <LienSuite
+            orientation="h"
+            etat={schema.fleches.versRealise}
+            estompe={e.has('realise')}
+          />
+        </div>
       </div>
-      <div className="grid grid-rows-3">
-        <div className={cn(cellule, 'row-start-2')}>{case_('realise')}</div>
+      <div className="grid grid-rows-4">
+        <div className={cn(cellule, 'row-start-3')}>{case_('realise')}</div>
       </div>
     </div>
   )
@@ -887,6 +928,7 @@ function SchemaVertical({
   // Refusé / Reporter : seulement au niveau où en est le projet.
   const n2 = auNiveau2(schema)
   const trois = 'grid grid-cols-3'
+  const quatre = 'grid grid-cols-4'
   const cellule = 'flex px-1 @container'
   const case_ = (cle: CleCase) => (
     <Case
@@ -920,22 +962,25 @@ function SchemaVertical({
         <div className={cellule}>{!n2 && case_('reporte')}</div>
       </div>
       <div className="relative h-12">
-        <Liens orientation="v" liens={liensFourche2(schema)} />
+        <Liens orientation="v" nombre={4} liens={liensFourche2(schema)} />
       </div>
-      <div className={trois}>
+      <div className={quatre}>
         <div className={cellule}>{n2 && case_('refuse2')}</div>
+        <div className={cellule}>{n2 && case_('preconfirme')}</div>
         <div className={cellule}>{case_('valide')}</div>
         <div className={cellule}>{n2 && case_('reporte2')}</div>
       </div>
-      <div className="relative h-10">
-        <LienSuite
-          orientation="v"
-          etat={schema.fleches.versRealise}
-          estompe={e.has('realise')}
-        />
+      <div className={quatre}>
+        <div className="relative col-start-3 h-10">
+          <LienSuite
+            orientation="v"
+            etat={schema.fleches.versRealise}
+            estompe={e.has('realise')}
+          />
+        </div>
       </div>
-      <div className={trois}>
-        <div className={cn(cellule, 'col-start-2')}>{case_('realise')}</div>
+      <div className={quatre}>
+        <div className={cn(cellule, 'col-start-3')}>{case_('realise')}</div>
       </div>
     </div>
   )

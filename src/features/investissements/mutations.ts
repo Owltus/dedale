@@ -106,6 +106,8 @@ export function useChangeStatutCapex() {
       dateValidation,
       datePrevalidation,
       devisRetenus,
+      autorisationLe,
+      autorisationPar,
     }: {
       id: string
       statutId: number
@@ -126,6 +128,12 @@ export function useChangeStatutCapex() {
       datePrevalidation?: string
       /** Devis retenus (147) ; absent = inchangés. */
       devisRetenus?: string[]
+      /**
+       * Autorisation de continuer (192) : date et auteur ; absent = inchangés,
+       * `null` = retirée (le projet n'est plus confirmé avec autorisation).
+       */
+      autorisationLe?: string | null
+      autorisationPar?: string | null
     }) => {
       // Le choix des devis d'abord : si le statut échoue ensuite, un devis
       // coché sans validation ne compte pas (montantProjet).
@@ -150,6 +158,12 @@ export function useChangeStatutCapex() {
             }),
             ...(datePrevalidation !== undefined && {
               date_prevalidation: datePrevalidation,
+            }),
+            ...(autorisationLe !== undefined && {
+              autorisation_poursuite_le: autorisationLe,
+            }),
+            ...(autorisationPar !== undefined && {
+              autorisation_poursuite_par: autorisationPar,
             }),
           })
           .eq('id', id)

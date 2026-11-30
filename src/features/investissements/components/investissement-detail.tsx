@@ -19,6 +19,7 @@ import {
   ID_REFUSE,
   ID_DEMANDE,
   ID_PREVALIDE,
+  ID_PRECONFIRME,
   refusAuNiveau2,
   ID_VALIDE,
   montantRetenu,
@@ -163,6 +164,8 @@ export function InvestissementDetail({
     statutId: inv.statut_capex_id,
     annee,
     devisRetenus: retenus.map((d) => d.id),
+    autorisationLe: inv.autorisation_poursuite_le,
+    autorisationPar: inv.autorisation_poursuite_par,
   }
 
   /** « Annuler » : remet le projet où il était (`ici` au moment du clic). */
@@ -255,7 +258,7 @@ export function InvestissementDetail({
    * retenu d'office ; plusieurs sans aucun coché → `false`, il faut en cocher.
    */
   function devisPourAccord(
-    geste: 'prévalider' | 'confirmer',
+    geste: 'prévalider' | 'préconfirmer' | 'confirmer',
   ): { devisRetenus?: string[] } | false {
     const unSeul = inv.devis.length === 1 ? inv.devis[0] : undefined
     // Pas d'accord sans devis (demande PO du 12/11/2026) : c'est le devis
@@ -303,9 +306,36 @@ export function InvestissementDetail({
         annee,
         datePrevalidation: inv.date_prevalidation ?? aujourdhui(),
         dateValidation: inv.date_validation ?? aujourdhui(),
+        // L'autorisation de continuer (192) : gardée si elle existe, sinon donnée
+        // maintenant par la personne qui confirme.
+        autorisationLe: inv.autorisation_poursuite_le ?? aujourdhui(),
+        autorisationPar:
+          inv.autorisation_poursuite_par ?? session?.user.id ?? null,
         ...devis,
       },
       refuse ? 'Refus levé : projet confirmé' : 'Projet confirmé',
+    )
+  }
+
+  /**
+   * PRÉCONFIRMER (192) : le N+2 dit oui, mais la dépense sera à reconfirmer
+   * avant d'être engagée. Depuis « Prévalidé » (ou un refus rattrapé au 2e
+   * niveau) ; l'autorisation de continuer n'existe pas à ce stade.
+   */
+  function preconfirmer() {
+    const devis = devisPourAccord('préconfirmer')
+    if (devis === false) return
+    passer(
+      {
+        statutId: ID_PRECONFIRME,
+        annee,
+        datePrevalidation: inv.date_prevalidation ?? aujourdhui(),
+        autorisationLe: null,
+        autorisationPar: null,
+        ...devis,
+      },
+      refuse ? 'Refus levé : projet préconfirmé' : 'Projet préconfirmé',
+      { description: "Il faudra le reconfirmer avant de l'engager." },
     )
   }
 
@@ -360,6 +390,24 @@ export function InvestissementDetail({
       confirmer()
       return
     }
+    if (a.cle === 'preconfirmer') {
+      preconfirmer()
+      return
+    }
+    // Retirer l'autorisation de continuer (192) : le projet repasse préconfirmé,
+    // à reconfirmer avant tout engagement.
+    if (a.cle === 'retirerAutorisation') {
+      passer(
+        {
+          statutId: a.statutId,
+          annee: a.annee,
+          autorisationLe: null,
+          autorisationPar: null,
+        },
+        'Autorisation retirée : projet à reconfirmer',
+      )
+      return
+    }
     // Marquer réalisé : date et bilan.
     if (a.cle === 'realiser') {
       realisation.openEdit(inv)
@@ -395,7 +443,9 @@ export function InvestissementDetail({
     // (mémoire, 152), un clic suffit — « Annuler » rattrape l'erreur.
     passer(
       { statutId: a.statutId, annee: a.annee },
-      MESSAGES[a.cle] ?? 'Étape modifiée',
+      a.cle === 'devalider' && inv.statut_capex_id === ID_PRECONFIRME
+        ? 'Préconfirmation retirée'
+        : (MESSAGES[a.cle] ?? 'Étape modifiée'),
     )
   }
 

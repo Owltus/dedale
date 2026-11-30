@@ -1,5 +1,6 @@
 import {
   ID_DEMANDE,
+  ID_PRECONFIRME,
   ID_PREVALIDE,
   ID_REALISE,
   ID_REFUSE,
@@ -22,6 +23,7 @@ import { cn } from '@/lib/utils'
 const COULEUR: Record<number, string> = {
   [ID_REALISE]: 'bg-success text-success-foreground',
   [ID_VALIDE]: 'bg-info/35 text-foreground',
+  [ID_PRECONFIRME]: 'bg-orange/35 text-foreground',
   [ID_PREVALIDE]: 'bg-yellow/40 text-foreground',
   [ID_DEMANDE]: 'bg-violet/25 text-foreground',
   [ID_REFUSE]: 'bg-destructive/30 text-foreground',
