@@ -161,7 +161,7 @@
         "chk_categorie_modele_xor_specs": "CHECK (((modele_equipement_id IS NULL) OR (specifications IS NULL)))",
         "chk_categorie_specs_objet": "CHECK (((specifications IS NULL) OR ((jsonb_typeof(specifications) = 'object'::text) AND (NOT (specifications ? '__proto__'::text)) AND (NOT (specifications ? 'constructor'::text)) AND (NOT (specifications ? 'prototype'::text)))))",
         "chk_categories_image_path_format": "CHECK (((image_path IS NULL) OR ((POSITION(('..'::text) IN (image_path)) = 0) AND (POSITION(('\\'::text) IN (image_path)) = 0) AND (image_path !~~ '/%'::text) AND (length(image_path) < 500))))",
-        "chk_equipement_categorie_racine": "CHECK (((scope <> ALL (ARRAY['equipement'::categorie_scope, 'operation'::categorie_scope])) OR (parent_id IS NULL)))"
+        "chk_operation_categorie_racine": "CHECK (((scope <> 'operation'::categorie_scope) OR (parent_id IS NULL)))"
       },
       "colonnes": {
         "copie_depuis_id": {
@@ -1522,7 +1522,7 @@
           "aUnDefaut": false,
           "echelle": null,
           "longueurMax": null,
-          "nullable": true,
+          "nullable": false,
           "precision": null,
           "type": "uuid"
         },

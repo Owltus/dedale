@@ -857,8 +857,8 @@ const CHECKS_NON_SONDES: Record<string, string> = {
     'Structure d’un JSONB : ne tombe que sur un appel programmatique fautif.',
   'categories.chk_categories_image_path_format':
     'Chemin d’image : posé par l’upload, jamais tapé.',
-  'categories.chk_equipement_categorie_racine':
-    'Inter-colonnes (scope / parent_id) : arbitré par l’écran, pas par une borne.',
+  'categories.chk_operation_categorie_racine':
+    'Inter-colonnes (scope / parent_id) : une opération reste à un seul niveau (193). Arbitré par la base, pas par une borne.',
   'batiments.chk_batiments_image_path_format':
     'Chemin d’image : posé par l’upload, jamais tapé.',
   'niveaux.chk_niveaux_image_path_format':

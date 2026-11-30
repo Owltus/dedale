@@ -62,6 +62,10 @@ BEGIN
   VALUES ('Détecteur dep ' || x, 'parc', 1, v_site, v_parc, v_gabarit, 'Numéro') RETURNING id INTO v_flotte;
   INSERT INTO public.categories (nom, scope, ordre, site_id)
   VALUES ('Modèles dep ' || x, 'equipement', 1, v_site) RETURNING id INTO v_cat_modele;
+  -- 193 : un modèle se range dans une SOUS-catégorie (la sous-catégorie est créée sous cette racine).
+  INSERT INTO public.categories (nom, scope, ordre, site_id, parent_id)
+  SELECT 'Sous ' || r.nom, r.scope, 1, r.site_id, r.id FROM public.categories r WHERE r.id = v_cat_modele
+  RETURNING id INTO v_cat_modele;
   INSERT INTO public.modeles_equipements (site_id, nom, categorie_id, specifications)
   VALUES (v_site, 'Modèle dep ' || x, v_cat_modele, v_gabarit) RETURNING id INTO v_modele;
   INSERT INTO public.categories (nom, scope, ordre, site_id, parent_id, modele_equipement_id, valeur_principale)

@@ -136,9 +136,10 @@ DELETE FROM public.equipements WHERE id IN (SELECT id FROM cpl_eq);
 DELETE FROM public.locaux WHERE nom LIKE '% ' || current_setting('cpl.x');
 DELETE FROM public.niveaux WHERE nom LIKE '% ' || current_setting('cpl.x');
 DELETE FROM public.batiments WHERE nom LIKE '% ' || current_setting('cpl.x');
-DELETE FROM public.categories WHERE parent_id IS NOT NULL AND (nom LIKE '% ' || current_setting('cpl.x')
-  OR parent_id IN (SELECT id FROM public.categories WHERE nom LIKE '% ' || current_setting('cpl.x')));
+-- 193 : ordre de nettoyage : flottes du parc, modèles, sous-catégories de modèles, racines.
+DELETE FROM public.categories WHERE scope = 'parc' AND parent_id IS NOT NULL AND (nom LIKE '% ' || current_setting('cpl.x') OR parent_id IN (SELECT id FROM public.categories WHERE nom LIKE '% ' || current_setting('cpl.x')));
 DELETE FROM public.modeles_equipements WHERE nom LIKE '% ' || current_setting('cpl.x');
+DELETE FROM public.categories WHERE parent_id IS NOT NULL AND nom LIKE '% ' || current_setting('cpl.x');
 DELETE FROM public.categories WHERE nom LIKE '% ' || current_setting('cpl.x');
 DELETE FROM public.types_locaux WHERE libelle LIKE '% ' || current_setting('cpl.x');
 COMMIT;`,

@@ -1729,8 +1729,8 @@ CREATE TABLE categories (
     -- Scope 'equipement' OU 'operation' = 1 SEUL niveau : une telle catégorie est
     -- toujours une racine (jamais de parent). Le pendant « pas d'enfant » est porté
     -- par le trigger check_categorie_parent_scope. (patch 2026-06-10 ; 015 : operation)
-    CONSTRAINT chk_equipement_categorie_racine
-        CHECK (scope NOT IN ('equipement', 'operation') OR parent_id IS NULL)
+    CONSTRAINT chk_operation_categorie_racine
+        CHECK (scope <> 'operation' OR parent_id IS NULL)
 );
 
 -- Unicité du nom (insensible à la casse) par TYPE (scope) dans un même périmètre
@@ -1809,17 +1809,16 @@ DECLARE
     p_scope  public.categorie_scope;
     p_parent UUID;
 BEGIN
-    -- 1 niveau equipement/operation : toujours racine -> pas de sous-catégorie.
-    IF NEW.scope IN ('equipement', 'operation') AND EXISTS (
+    -- 1 niveau pour les OPÉRATIONS : toujours racine, jamais de sous-catégorie.
+    IF NEW.scope = 'operation' AND EXISTS (
         SELECT 1 FROM public.categories e
          WHERE e.parent_id = NEW.id
     ) THEN
-        RAISE EXCEPTION 'Une catégorie d''équipement ou d''opération ne peut pas avoir de sous-catégories (1 seul niveau).'
+        RAISE EXCEPTION 'Une catégorie d''opération ne peut pas avoir de sous-catégories (1 seul niveau).'
             USING ERRCODE = 'check_violation';
     END IF;
-
-    -- Anti-promotion en racine : une sous-catégorie portant des gammes ne peut
-    -- pas être promue en racine (une gamme doit rester dans une sous-catégorie).
+    -- Anti-promotion en racine : une sous-catégorie portant des gammes, des modèles
+    -- d'équipement ou des équipements ne peut pas être promue en racine.
     IF NEW.parent_id IS NULL THEN
         IF EXISTS (
             SELECT 1 FROM public.gammes g
@@ -1828,54 +1827,56 @@ BEGIN
             RAISE EXCEPTION 'Impossible de promouvoir cette catégorie en racine : des gammes y sont rangées (une gamme doit rester dans une sous-catégorie) — réassignez-les d''abord.'
                 USING ERRCODE = 'check_violation';
         END IF;
+        IF NEW.scope = 'equipement' AND EXISTS (
+            SELECT 1 FROM public.modeles_equipements m
+             WHERE m.categorie_id = NEW.id
+        ) THEN
+            RAISE EXCEPTION 'Impossible de promouvoir cette catégorie en racine : des modèles d''équipement y sont rangés (ils doivent rester dans une sous-catégorie) — réassignez-les d''abord.'
+                USING ERRCODE = 'check_violation';
+        END IF;
+        IF NEW.scope = 'parc' AND EXISTS (
+            SELECT 1 FROM public.equipements e
+             WHERE e.categorie_id = NEW.id
+        ) THEN
+            RAISE EXCEPTION 'Impossible de promouvoir cette catégorie en racine : des équipements y sont rangés (ils doivent rester dans une sous-catégorie) — réassignez-les d''abord.'
+                USING ERRCODE = 'check_violation';
+        END IF;
         RETURN NEW;
     END IF;
-
     SELECT site_id, scope, parent_id
       INTO p_site, p_scope, p_parent
       FROM public.categories WHERE id = NEW.parent_id;
-
-    -- 1 niveau pour les équipements (patch 2026-06-10) : une catégorie d'équipement
-    -- est toujours une racine (chk_equipement_categorie_racine) → elle ne peut pas
-    -- servir de parent (aucune sous-catégorie d'équipement).
-    -- (015 : 'operation' traité comme 'equipement' — ne peut pas servir de parent.)
-    IF p_scope IN ('equipement', 'operation') THEN
-        RAISE EXCEPTION 'Une catégorie d''équipement ou d''opération ne peut pas avoir de sous-catégorie (1 seul niveau).'
+    -- Une opération ne sert jamais de parent (1 niveau).
+    IF p_scope = 'operation' THEN
+        RAISE EXCEPTION 'Une catégorie d''opération ne peut pas avoir de sous-catégorie (1 seul niveau).'
             USING ERRCODE = 'check_violation';
     END IF;
-
-    -- 2 niveaux pour les gammes (patch 2026-06-10) : une catégorie pouvant accueillir
-    -- des gammes (scope 'gamme' OU 'mixte' — check_gamme_categorie accepte les deux)
-    -- ne peut pas avoir un parent qui est lui-même un enfant (profondeur > 2).
-    -- Arborescence cible : catégorie (racine) → sous-catégorie → gamme.
-    -- (028 : 'parc' — catégories des équipements réels — traité comme 'gamme'/'mixte'.)
-    IF NEW.scope IN ('gamme', 'mixte', 'parc') AND p_parent IS NOT NULL THEN
-        RAISE EXCEPTION 'Une catégorie de gamme/mixte/parc ne peut pas dépasser 2 niveaux (catégorie racine → sous-catégorie).'
+    -- Équipements et parc : la sous-catégorie est du même scope que sa racine.
+    IF NEW.scope IN ('equipement', 'parc') AND p_scope IS DISTINCT FROM NEW.scope THEN
+        RAISE EXCEPTION 'Une sous-catégorie doit être du même scope que sa catégorie (« % » attendu, « % » trouvé).', p_scope, NEW.scope
             USING ERRCODE = 'check_violation';
     END IF;
-
-    -- 2 niveaux — verrou côté ANCÊTRE (patch 2026-06-10) : la règle ci-dessus ne
-    -- valide que la ligne modifiée. Re-parenter une racine gamme/mixte AYANT déjà
-    -- des enfants sous une autre racine la ferait passer en niveau 2 et pousserait
-    -- ses enfants en niveau 3 sans contrôle. On l'interdit : une catégorie
-    -- gamme/mixte qui DEVIENT une sous-catégorie (NEW.parent_id renseigné → niveau ≥2)
-    -- ne peut pas avoir d'enfant vivant. (INSERT : la ligne n'a pas encore d'enfant
-    -- → jamais de faux positif. Feuille re-parentée : aucun enfant → permis.)
-    IF NEW.scope IN ('gamme', 'mixte', 'parc') AND NEW.parent_id IS NOT NULL
+    -- 2 niveaux maximum (catégorie racine → sous-catégorie) pour gamme, mixte,
+    -- parc et équipement : un parent qui a lui-même un parent créerait un niveau 3.
+    IF NEW.scope IN ('gamme', 'mixte', 'parc', 'equipement') AND p_parent IS NOT NULL THEN
+        RAISE EXCEPTION 'Une catégorie de gamme, mixte, parc ou équipement ne peut pas dépasser 2 niveaux (catégorie racine → sous-catégorie).'
+            USING ERRCODE = 'check_violation';
+    END IF;
+    -- Verrou côté ancêtre : une sous-catégorie qui en a déjà ne peut pas devenir
+    -- enfant (re-parentage interdit : elle créerait un niveau 3).
+    IF NEW.scope IN ('gamme', 'mixte', 'parc', 'equipement') AND NEW.parent_id IS NOT NULL
        AND EXISTS (
            SELECT 1 FROM public.categories enfant
             WHERE enfant.parent_id = NEW.id
        ) THEN
-        RAISE EXCEPTION 'Une sous-catégorie de gamme/mixte/parc ne peut pas avoir d''enfants : re-parentage interdit (créerait un niveau 3).'
+        RAISE EXCEPTION 'Une sous-catégorie ne peut pas avoir d''enfants : re-parentage interdit (créerait un niveau 3).'
             USING ERRCODE = 'check_violation';
     END IF;
-
     -- Parent site-scopé : l'enfant doit être sur le même site
     IF p_site IS NOT NULL AND NEW.site_id IS DISTINCT FROM p_site THEN
         RAISE EXCEPTION 'Catégorie enfant hors scope du parent site (parent_site=%, enfant_site=%)',
             p_site, NEW.site_id;
     END IF;
-
     -- Parent entreprise (p_site NULL) : tous les enfants sont permis
     RETURN NEW;
 END;
@@ -1979,7 +1980,7 @@ CREATE TABLE equipements (
     -- Lien SOUPLE vers la catégorie de classement : si la catégorie est purgée,
     -- l'équipement devient "non classé" (categorie_id NULL) — jamais détruit,
     -- jamais bloquant. Un équipement est un actif physique autonome.
-    categorie_id         UUID          REFERENCES categories(id) ON DELETE SET NULL,
+    categorie_id         UUID          NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,
     -- Plus de nom (migration 105) : identité = catégorie + code_inventaire,
     -- généré automatiquement (public.generate_identifiant_equipement()) si
     -- omis à la création — jamais à inventer par l'utilisateur.
@@ -2068,22 +2069,26 @@ AS $$
 DECLARE
     c_scope      public.categorie_scope;
     c_site       UUID;
+    c_parent     UUID;
     eq_site      UUID;
 BEGIN
     IF NEW.categorie_id IS NULL THEN
-        RETURN NEW;
+        RAISE EXCEPTION 'Un équipement doit être rangé dans une sous-catégorie de parc.'
+            USING ERRCODE = 'check_violation';
     END IF;
-
-    SELECT scope, site_id INTO c_scope, c_site
+    SELECT scope, site_id, parent_id INTO c_scope, c_site, c_parent
     FROM public.categories WHERE id = NEW.categorie_id;
-
     -- Scope d'usage : catégorie de PARC obligatoire (028 — séparée des catégories
     -- de modèles, scope 'equipement').
     IF c_scope <> 'parc' THEN
         RAISE EXCEPTION 'Catégorie % de scope ''%'' : un équipement se range dans une catégorie de parc (scope ''parc'').', NEW.categorie_id, c_scope
             USING ERRCODE = 'check_violation';
     END IF;
-
+    -- 193 : une sous-catégorie, jamais une racine.
+    IF c_parent IS NULL THEN
+        RAISE EXCEPTION 'Un équipement se range dans une sous-catégorie de parc : la catégorie % est une racine.', NEW.categorie_id
+            USING ERRCODE = 'check_violation';
+    END IF;
     -- Cohérence site (si catégorie scopée site)
     IF c_site IS NOT NULL THEN
         SELECT s.id INTO eq_site
@@ -2092,13 +2097,11 @@ BEGIN
         JOIN public.batiments b ON b.id = n.batiment_id
         JOIN public.sites     s ON s.id = b.site_id
         WHERE l.id = NEW.local_id;
-
         IF eq_site IS DISTINCT FROM c_site THEN
             RAISE EXCEPTION 'Catégorie % scopée site % mais équipement sur site %',
                 NEW.categorie_id, c_site, eq_site;
         END IF;
     END IF;
-
     RETURN NEW;
 END;
 $$;
@@ -2290,23 +2293,26 @@ LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = ''
 AS $$
 DECLARE
-    c_scope public.categorie_scope;
-    c_site  UUID;
+    c_scope  public.categorie_scope;
+    c_site   UUID;
+    c_parent UUID;
 BEGIN
     IF NEW.categorie_id IS NULL THEN
         RETURN NEW;
     END IF;
-
-    SELECT scope, site_id INTO c_scope, c_site
+    SELECT scope, site_id, parent_id INTO c_scope, c_site, c_parent
       FROM public.categories
      WHERE id = NEW.categorie_id;
-
     -- Scope d'usage : catégorie 'gamme' interdite sur un modèle d'équipement
     IF c_scope = 'gamme' THEN
         RAISE EXCEPTION 'Catégorie % est de scope ''gamme'' : interdite sur un modèle d''équipement.', NEW.categorie_id
             USING ERRCODE = 'check_violation';
     END IF;
-
+    -- Arborescence : un modèle se range dans une sous-catégorie, jamais à la racine.
+    IF c_parent IS NULL THEN
+        RAISE EXCEPTION 'Un modèle d''équipement se range dans une sous-catégorie : la catégorie % est une racine.', NEW.categorie_id
+            USING ERRCODE = 'check_violation';
+    END IF;
     -- Cohérence site : si la catégorie est scopée site, le modèle doit être
     -- soit entreprise (ne référence pas une catégorie de site spécifique : refus),
     -- soit sur le même site
@@ -2322,7 +2328,6 @@ BEGIN
                 USING ERRCODE = 'check_violation';
         END IF;
     END IF;
-
     RETURN NEW;
 END;
 $$;
@@ -2575,11 +2580,13 @@ BEGIN
             v_source.categorie_id, NULL, p_site_cible
         );
     ELSE
-        SELECT id INTO v_source.categorie_id
-          FROM public.categories
-         WHERE site_id IS NULL AND parent_id IS NULL
-           AND scope = 'equipement'
-           AND lower(nom) = 'non classé (équipements)'
+        -- 193 : repli = sous-catégorie « Non classé » de la racine commune.
+        SELECT s.id INTO v_source.categorie_id
+          FROM public.categories s
+          JOIN public.categories p ON p.id = s.parent_id
+         WHERE p.site_id IS NULL AND p.parent_id IS NULL
+           AND p.scope = 'equipement' AND lower(p.nom) = 'non classé (équipements)'
+           AND s.scope = 'equipement' AND lower(s.nom) = 'non classé'
          LIMIT 1;
         IF v_source.categorie_id IS NULL THEN
             RAISE EXCEPTION 'copier_modele_equipement : catégorie de secours « Non classé (équipements) » introuvable — recréez-la avant de copier.'
@@ -4057,6 +4064,13 @@ BEGIN
     IF NOT FOUND THEN
         RAISE EXCEPTION 'copier_categorie_noeud : catégorie source % introuvable.', p_source_cat_id
             USING ERRCODE = 'no_data_found';
+    END IF;
+
+    -- 193 : une sous-catégorie copiée sans parent cible amène sa racine avec elle
+    -- (un modèle d'équipement ne peut pas être rangé à la racine). Récursif : la
+    -- racine n'a pas de parent.
+    IF p_parent_cible_id IS NULL AND v_src.parent_id IS NOT NULL THEN
+        p_parent_cible_id := public.copier_categorie_noeud(v_src.parent_id, NULL, p_site_cible);
     END IF;
 
     -- FIND : un conteneur de même (site, parent, SCOPE, lower(nom)) existe déjà sur
@@ -13370,65 +13384,8 @@ $do$;
 -- suffixe le nom de façon non destructive (« (déplacé) », puis « (déplacé N) »)
 -- avant de promouvoir.
 -- Sur base neuve : la boucle ne sélectionne aucune ligne → no-op.
-DO $$
-DECLARE
-    r       record;
-    v_base  text;
-    v_nom   text;
-    v_n     int;
-BEGIN
-    FOR r IN
-        SELECT c.id, c.site_id, c.nom, c.scope
-          FROM public.categories c
-         WHERE (
-               (c.scope = 'equipement' AND c.parent_id IS NOT NULL)
-               OR c.parent_id IN (
-                   SELECT id FROM public.categories WHERE scope = 'equipement'
-               )
-           )
-    LOOP
-        v_base := r.nom;
-        v_nom  := v_base;
-        v_n    := 1;
-        WHILE EXISTS (
-            SELECT 1
-              FROM public.categories x
-             WHERE x.parent_id IS NULL
-               AND x.id <> r.id
-               AND x.site_id IS NOT DISTINCT FROM r.site_id
-               AND x.scope = r.scope
-               AND lower(x.nom) = lower(v_nom)
-        ) LOOP
-            IF v_n = 1 THEN
-                v_nom := v_base || ' (déplacé)';
-            ELSE
-                v_nom := v_base || ' (déplacé ' || v_n || ')';
-            END IF;
-            v_n := v_n + 1;
-        END LOOP;
-
-        IF v_nom <> r.nom THEN
-            UPDATE public.categories SET nom = v_nom, parent_id = NULL WHERE id = r.id;
-        ELSE
-            UPDATE public.categories SET parent_id = NULL WHERE id = r.id;
-        END IF;
-    END LOOP;
-END $$;
-
--- LEGACY (no-op sur base neuve) : une catégorie d'équipement ne peut plus avoir
--- de parent → racine. (Les lignes vivantes sont déjà détachées par le DO ci-dessus.)
-UPDATE public.categories
-   SET parent_id = NULL
- WHERE scope = 'equipement'
-   AND parent_id IS NOT NULL;
-
--- LEGACY (no-op sur base neuve) : aucune catégorie ne peut plus avoir un parent
--- de scope 'equipement' (un équipement ne porte pas d'enfant) → on les détache.
-UPDATE public.categories
-   SET parent_id = NULL
- WHERE parent_id IN (
-     SELECT id FROM public.categories WHERE scope = 'equipement'
- );
+-- 193 : les anciens détachements LEGACY des sous-catégories d'équipement ont été retirés
+-- (ils contredisent la règle à deux niveaux ; sans effet sur base neuve).
 
 -- ───────────────────────────────────────────────────────────────────────────
 -- (003) SEED « Non classé (gammes) » → « Non classé » + reclassement des gammes
@@ -13516,6 +13473,10 @@ BEGIN
         VALUES ('Non classé (équipements)', 'equipement', NULL, NULL, true)
         RETURNING id INTO v_cat_id;
     END IF;
+    -- 193 : sous-catégorie de secours (un modèle ne se range jamais à la racine).
+    INSERT INTO public.categories (nom, scope, site_id, parent_id, est_actif)
+    SELECT 'Non classé', 'equipement', NULL, v_cat_id, true
+    WHERE NOT EXISTS (SELECT 1 FROM public.categories WHERE parent_id = v_cat_id AND lower(nom) = 'non classé');
 
     -- LEGACY (no-op sur base neuve) : range les modèles sans catégorie sous la
     -- racine de secours. Catégorie entreprise scope equipement → acceptée par

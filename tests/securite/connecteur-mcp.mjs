@@ -365,7 +365,7 @@ export async function sonderConnecteur() {
     const modele = {
       site: 'Site Alpha',
       nom: `Sirène cl ${x}`,
-      categorie: `Sécurité cl ${x}`,
+      categorie: `Sous Sécurité cl ${x}`,
       categorie_parc: `Sécurité incendie cl ${x}`,
       caracteristiques: [
         { libelle: 'Repère', type: 'texte', requis: true },
@@ -598,7 +598,7 @@ export async function sonderConnecteur() {
        SELECT NULL, 'Déclencheur cl ${x}', c.id,
               '{"champs": [{"cle": "Repère", "type": "texte", "requis": true, "defaut": null},
                            {"cle": "Couleur", "type": "liste", "options": ["Rouge", "Vert"], "requis": false, "defaut": "Rouge"}]}'
-       FROM public.categories c WHERE c.nom = 'Sécurité commun cl ${x}' AND c.site_id IS NULL;`,
+       FROM public.categories c WHERE c.nom = 'Sous Sécurité commun cl ${x}' AND c.site_id IS NULL;`,
     )
 
     // 1. creer_lieux : deux chambres et une réserve sur un niveau neuf (une
@@ -798,8 +798,10 @@ DELETE FROM public.gammes_equipements WHERE gamme_id IN (SELECT id FROM public.g
 DELETE FROM public.gammes WHERE nom LIKE '% cl ' || current_setting('cl.x');
 DELETE FROM public.equipements WHERE code_inventaire LIKE 'DET%-' || current_setting('cl.x');
 DELETE FROM public.equipements WHERE categorie_id IN (SELECT id FROM public.categories WHERE nom LIKE '% cl ' || current_setting('cl.x'));
-DELETE FROM public.categories WHERE parent_id IS NOT NULL AND nom LIKE '% cl ' || current_setting('cl.x');
+-- 193 : flottes du parc, modèles, sous-catégories de modèles, racines.
+DELETE FROM public.categories WHERE scope = 'parc' AND parent_id IS NOT NULL AND nom LIKE '% cl ' || current_setting('cl.x');
 DELETE FROM public.modeles_equipements WHERE nom LIKE '% cl ' || current_setting('cl.x');
+DELETE FROM public.categories WHERE parent_id IS NOT NULL AND nom LIKE '% cl ' || current_setting('cl.x');
 DELETE FROM public.categories WHERE nom LIKE '% cl ' || current_setting('cl.x');
 DELETE FROM public.locaux WHERE nom LIKE '% cl ' || current_setting('cl.x');
 DELETE FROM public.niveaux WHERE nom LIKE '% cl ' || current_setting('cl.x');

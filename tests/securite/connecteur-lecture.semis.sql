@@ -73,9 +73,17 @@ BEGIN
   -- Bibliothèque : modèle du site A, le même au commun, un commun non installé.
   INSERT INTO public.categories (nom, scope, ordre, site_id) VALUES ('Sécurité cl ' || x, 'equipement', 1, v_site)
   RETURNING id INTO v_cat_mod;
+  -- 193 : un modèle se range dans une SOUS-catégorie (la sous-catégorie est créée sous cette racine).
+  INSERT INTO public.categories (nom, scope, ordre, site_id, parent_id)
+  SELECT 'Sous ' || r.nom, r.scope, 1, r.site_id, r.id FROM public.categories r WHERE r.id = v_cat_mod
+  RETURNING id INTO v_cat_mod;
   INSERT INTO public.modeles_equipements (site_id, nom, categorie_id, specifications, description)
   VALUES (v_site, 'Détecteur optique cl ' || x, v_cat_mod, v_gabarit, 'Détecteur de fumée des chambres') RETURNING id INTO v_mod;
   INSERT INTO public.categories (nom, scope, ordre) VALUES ('Sécurité commun cl ' || x, 'equipement', 1)
+  RETURNING id INTO v_cat_mod_c;
+  -- 193 : un modèle se range dans une SOUS-catégorie (la sous-catégorie est créée sous cette racine).
+  INSERT INTO public.categories (nom, scope, ordre, site_id, parent_id)
+  SELECT 'Sous ' || r.nom, r.scope, 1, r.site_id, r.id FROM public.categories r WHERE r.id = v_cat_mod_c
   RETURNING id INTO v_cat_mod_c;
   INSERT INTO public.modeles_equipements (site_id, nom, categorie_id, specifications)
   VALUES (NULL, 'Détecteur optique cl ' || x, v_cat_mod_c, v_gabarit),
@@ -116,6 +124,10 @@ BEGIN
 
   -- Leurres du site B.
   INSERT INTO public.categories (nom, scope, ordre, site_id) VALUES ('Sécurité B cl ' || x, 'equipement', 1, v_site_b)
+  RETURNING id INTO v_cat_mod_b;
+  -- 193 : un modèle se range dans une SOUS-catégorie (la sous-catégorie est créée sous cette racine).
+  INSERT INTO public.categories (nom, scope, ordre, site_id, parent_id)
+  SELECT 'Sous ' || r.nom, r.scope, 1, r.site_id, r.id FROM public.categories r WHERE r.id = v_cat_mod_b
   RETURNING id INTO v_cat_mod_b;
   INSERT INTO public.modeles_equipements (site_id, nom, categorie_id, specifications)
   VALUES (v_site_b, 'Modèle B cl ' || x, v_cat_mod_b, v_gabarit) RETURNING id INTO v_mod_b;

@@ -137,8 +137,10 @@ DELETE FROM public.gammes WHERE nom LIKE '% dep ' || current_setting('dep.x');
 DELETE FROM public.equipements WHERE local_id IN (SELECT id FROM public.locaux WHERE nom LIKE 'Chambre % ' || current_setting('dep.x'));
 DELETE FROM public.locaux WHERE nom LIKE 'Chambre % ' || current_setting('dep.x');
 DELETE FROM public.niveaux WHERE nom = 'Niveau dep ' || current_setting('dep.x');
-DELETE FROM public.categories WHERE nom LIKE '% ' || current_setting('dep.x') AND parent_id IS NOT NULL;
+-- 193 : ordre de nettoyage : flottes du parc, modèles, sous-catégories de modèles, racines.
+DELETE FROM public.categories WHERE scope = 'parc' AND parent_id IS NOT NULL AND nom LIKE '% ' || current_setting('dep.x');
 DELETE FROM public.modeles_equipements WHERE nom LIKE '% ' || current_setting('dep.x');
+DELETE FROM public.categories WHERE parent_id IS NOT NULL AND nom LIKE '% ' || current_setting('dep.x');
 DELETE FROM public.categories WHERE nom LIKE '% dep ' || current_setting('dep.x');
 COMMIT;`,
   )
@@ -322,7 +324,7 @@ async function main() {
 
     // Catégorie de modèles du site (semis) et catégorie de parc.
     const catModeles = sql(
-      `SELECT id FROM public.categories WHERE nom = 'Modèles dep ${SUFFIXE}'`,
+      `SELECT id FROM public.categories WHERE nom = 'Sous Modèles dep ${SUFFIXE}'`,
     )
 
     // 2. Matrice des rôles ------------------------------------------------------

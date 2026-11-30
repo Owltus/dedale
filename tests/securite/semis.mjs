@@ -75,9 +75,17 @@ async function main() {
 
   // --- Donnees metier, en miroir sur les deux sites.
   const data = { sites: { A: siteA.id, B: siteB.id }, users: u, A: {}, B: {} }
+  // Arborescence du parc (193) : un équipement se range dans une SOUS-catégorie.
+  const racineParc = await ins('categories', {
+    nom: 'Parc Martin',
+    scope: 'parc',
+    ordre: 1,
+    est_actif: true,
+  })
   const categorie = await ins('categories', {
     nom: 'Categorie Martin',
     scope: 'parc',
+    parent_id: racineParc.id,
     ordre: 1,
     est_actif: true,
   })

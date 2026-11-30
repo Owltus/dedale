@@ -76,6 +76,10 @@ BEGIN
   -- un modèle du site.
   INSERT INTO public.categories (nom, scope, ordre) VALUES ('Modèles commun cpl ' || x, 'equipement', 1)
   RETURNING id INTO v_cat_commun;
+  -- 193 : un modèle se range dans une SOUS-catégorie (la sous-catégorie est créée sous cette racine).
+  INSERT INTO public.categories (nom, scope, ordre, site_id, parent_id)
+  SELECT 'Sous ' || r.nom, r.scope, 1, r.site_id, r.id FROM public.categories r WHERE r.id = v_cat_commun
+  RETURNING id INTO v_cat_commun;
   FOR i IN 0..5 LOOP
     INSERT INTO public.modeles_equipements (site_id, nom, categorie_id, description, specifications)
     VALUES (NULL, 'Commun ' || i || ' cpl ' || x, v_cat_commun, 'Détecteur du siège', v_gabarit) RETURNING id INTO v_id;
@@ -84,6 +88,10 @@ BEGIN
   INSERT INTO public.modeles_equipements (site_id, nom, categorie_id, specifications)
   VALUES (NULL, 'Commun édit cpl ' || x, v_cat_commun, v_gabarit) RETURNING id INTO v_commun_edit;
   INSERT INTO public.categories (nom, scope, ordre, site_id) VALUES ('Modèles A cpl ' || x, 'equipement', 1, v_site)
+  RETURNING id INTO v_cat_site;
+  -- 193 : un modèle se range dans une SOUS-catégorie (la sous-catégorie est créée sous cette racine).
+  INSERT INTO public.categories (nom, scope, ordre, site_id, parent_id)
+  SELECT 'Sous ' || r.nom, r.scope, 1, r.site_id, r.id FROM public.categories r WHERE r.id = v_cat_site
   RETURNING id INTO v_cat_site;
   INSERT INTO public.modeles_equipements (site_id, nom, categorie_id, specifications)
   VALUES (v_site, 'Modèle A cpl ' || x, v_cat_site, v_gabarit) RETURNING id INTO v_modele_site;

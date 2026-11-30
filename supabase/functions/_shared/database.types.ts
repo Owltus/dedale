@@ -1270,7 +1270,7 @@ export type Database = {
       }
       equipements: {
         Row: {
-          categorie_id: string | null
+          categorie_id: string
           code_inventaire: string | null
           copie_depuis_modele_id: string | null
           created_at: string
@@ -1285,7 +1285,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          categorie_id?: string | null
+          categorie_id: string
           code_inventaire?: string | null
           copie_depuis_modele_id?: string | null
           created_at?: string
@@ -1300,7 +1300,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          categorie_id?: string | null
+          categorie_id?: string
           code_inventaire?: string | null
           copie_depuis_modele_id?: string | null
           created_at?: string
