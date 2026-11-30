@@ -39,11 +39,6 @@ import {
   type TabAddConfig,
 } from '@/components/common/tab-actions'
 import { ListRow } from '@/components/common/list-row'
-import { SyntheseLieux } from './synthese-lieux'
-import {
-  lieuxDepuisArbre,
-  resumerLocaux,
-} from '@/features/localisations/synthese'
 import { actionsEditionSuppression } from '@/components/common/row-actions'
 import { EmptyState } from '@/components/common/empty-state'
 import { QueryState } from '@/components/common/query-state'
@@ -124,12 +119,6 @@ export function LocalisationsExplorer({
   })()
 
   const locauxQuery = useQuery(localisationsQueries.locaux(niveau?.id ?? null))
-  // Synthèse factuelle (option A) : l'arbre du site et les équipements, pour le
-  // bandeau du bâtiment et du niveau ouverts.
-  const arbreQuery = useQuery(localisationsQueries.arbre(siteId))
-  const syntheseEquipQuery = useQuery(
-    localisationsQueries.equipementsSynthese(siteId),
-  )
   const locaux = locauxQuery.data ?? []
   // 3ᵉ palier : le LIEU ouvert, résolu parmi TOUS les locaux du niveau (mêmes
   // frères que `useLienLieu` en génération → adresse symétrique).
@@ -411,23 +400,6 @@ export function LocalisationsExplorer({
   const rowActions = (onModifier: () => void, onSupprimer: () => void) =>
     canEdit ? actionsEditionSuppression({ onModifier, onSupprimer }) : undefined
 
-  let synthese: ReactNode = null
-  if ((niveau || batiment) && arbreQuery.data && syntheseEquipQuery.data) {
-    const resumes = resumerLocaux(
-      lieuxDepuisArbre(arbreQuery.data),
-      syntheseEquipQuery.data.map((e) => ({
-        localId: e.local_id,
-        flotte: e.categorie_nom ?? 'Sans flotte',
-      })),
-    )
-    const perimetre = niveau
-      ? resumes.filter((r) => r.local.niveauId === niveau.id)
-      : resumes.filter((r) => r.local.batimentId === batiment?.id)
-    synthese = (
-      <SyntheseLieux resumes={perimetre} parNiveauVisible={niveau === null} />
-    )
-  }
-
   let content: ReactNode
   if (niveau) {
     content = (
@@ -592,10 +564,7 @@ export function LocalisationsExplorer({
   return (
     <>
       <FillHeader>{header}</FillHeader>
-      <ScrollBody>
-        {synthese}
-        {content}
-      </ScrollBody>
+      <ScrollBody>{content}</ScrollBody>
       {dialogs}
     </>
   )

@@ -8,33 +8,6 @@ import { lireCompteursLieu } from './fiche-lieu'
 export const localisationsQueries = {
   all: () => ['localisations'] as const,
 
-  /**
-   * Équipements du site pour la synthèse par lieu (equipements, 193) : local et flotte de chacun, TOUTES les lignes
-   * (pas de plafond silencieux). Sert la vue « équipements par lieu ».
-   */
-  equipementsSynthese: (siteId: string | null) =>
-    queryOptions({
-      queryKey: [
-        ...localisationsQueries.all(),
-        'equipements-synthese',
-        siteId,
-      ] as const,
-      queryFn:
-        siteId === null
-          ? skipToken
-          : async ({ signal }) =>
-              toutesLesLignes((debut, fin) =>
-                supabase
-                  .from('v_equipements_complet')
-                  .select('id, local_id, categorie_nom')
-                  .eq('site_id', siteId)
-                  .order('id')
-                  .range(debut, fin)
-                  .abortSignal(signal)
-                  .throwOnError(),
-              ),
-    }),
-
   /** Bâtiments actifs d'un site. */
   batiments: (siteId: string | null) =>
     queryOptions({
