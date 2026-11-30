@@ -276,6 +276,7 @@ Deno.test('deployer_equipements (faux client) : noms résolus, sélection et gam
     p_valeurs: null,
     p_gamme_ids: [ID(20)],
     p_ignorer_doublons: true,
+    p_quantite: 1,
     p_appliquer: false,
     p_code: null,
   })

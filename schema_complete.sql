@@ -19083,7 +19083,8 @@ CREATE OR REPLACE FUNCTION public.deployer_equipements(
     p_valeurs          jsonb   DEFAULT NULL,
     p_gamme_ids        uuid[]  DEFAULT NULL,
     p_ignorer_doublons boolean DEFAULT true,
-    p_appliquer        boolean DEFAULT false)
+    p_appliquer        boolean DEFAULT false,
+    p_quantite         integer DEFAULT 1)
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY INVOKER
@@ -19127,6 +19128,10 @@ BEGIN
     -- Lieux : dédoublonnés, 1 à 500, tous visibles, un seul site.
     SELECT array_agg(DISTINCT x) INTO v_locaux FROM unnest(p_local_ids) x WHERE x IS NOT NULL;
     v_nb := coalesce(cardinality(v_locaux), 0);
+    -- 196 : quantité par lieu, de 1 à 20 (un lot = une famille, plusieurs lieux).
+    IF p_quantite IS NULL OR p_quantite < 1 OR p_quantite > 20 THEN
+        RAISE EXCEPTION 'La quantité par lieu va de 1 à 20.';
+    END IF;
     IF v_nb = 0 THEN
         RAISE EXCEPTION 'Choisis au moins un lieu.';
     END IF;
@@ -19309,7 +19314,7 @@ BEGIN
                        CASE WHEN v_idx IS NULL THEN v_champs
                             ELSE jsonb_set(v_champs, ARRAY[v_idx::text, 'valeur'], to_jsonb(c.nom)) END),
                    v_cat.modele_equipement_id, v_lot
-            FROM cibles c ORDER BY c.o
+            FROM cibles c CROSS JOIN generate_series(1, p_quantite) AS k ORDER BY c.o, k
             RETURNING id
         )
         SELECT coalesce(array_agg(id), '{}') INTO v_ids FROM ins;
@@ -19343,7 +19348,8 @@ BEGIN
         'sous_categorie', jsonb_build_object('id', v_cat.id, 'nom', v_cat.nom,
                                              'categorie', v_parent.nom, 'modele', v_modele_nom),
         'lieux_demandes', v_nb,
-        'a_creer', cardinality(v_cibles),
+        'a_creer', cardinality(v_cibles) * p_quantite,
+        'quantite_par_lieu', p_quantite,
         'doublons_ignores', p_ignorer_doublons,
         'doublons', (SELECT coalesce(jsonb_agg(x ORDER BY o), '[]')
                      FROM jsonb_array_elements(v_lieux) WITH ORDINALITY AS t(x, o)
@@ -19353,7 +19359,7 @@ BEGIN
                                                          'a_creer', a_creer, 'doublons', doublons)
                                       ORDER BY premier), '[]')
             FROM (SELECT x->>'batiment' AS bat, x->>'niveau' AS niv, min(o) AS premier,
-                         count(*) FILTER (WHERE NOT p_ignorer_doublons OR (x->>'existants')::int = 0) AS a_creer,
+                         count(*) FILTER (WHERE NOT p_ignorer_doublons OR (x->>'existants')::int = 0) * p_quantite AS a_creer,
                          count(*) FILTER (WHERE (x->>'existants')::int > 0) AS doublons
                   FROM jsonb_array_elements(v_lieux) WITH ORDINALITY AS t(x, o)
                   GROUP BY 1, 2) s),
@@ -19377,11 +19383,10 @@ BEGIN
 END;
 $$;
 
-COMMENT ON FUNCTION public.deployer_equipements(uuid, uuid[], jsonb, uuid[], boolean, boolean) IS
+COMMENT ON FUNCTION public.deployer_equipements(uuid, uuid[], jsonb, uuid[], boolean, boolean, integer) IS
     '(184) Déploie une sous-catégorie de parc (flotte) dans 1 à 500 lieux d''UN site, en une transaction : un équipement par lieu (gabarit du modèle ou de la sous-catégorie + défauts + p_valeurs ; valeur principale texte = nom du lieu), rattaché aux plans de maintenance p_gamme_ids (du site), OT ouverts synchronisés une fois par gamme. Doublon = la sous-catégorie a déjà un équipement dans le lieu : ignoré si p_ignorer_doublons. p_appliquer = false : aperçu joué puis annulé. Retour : site, sous_categorie, a_creer, doublons, par_batiment_niveau, exemples, gammes (operations_ajoutees_ot_ouverts), lot, equipement_ids. SECURITY INVOKER : admin, manager, technicien sur leurs sites.';
 
-REVOKE EXECUTE ON FUNCTION public.deployer_equipements(uuid, uuid[], jsonb, uuid[], boolean, boolean) FROM PUBLIC, anon;
-GRANT  EXECUTE ON FUNCTION public.deployer_equipements(uuid, uuid[], jsonb, uuid[], boolean, boolean) TO authenticated, service_role;
+GRANT  EXECUTE ON FUNCTION public.deployer_equipements(uuid, uuid[], jsonb, uuid[], boolean, boolean, integer) TO authenticated, service_role;
 
 -- 5. Annuler un déploiement -----------------------------------------------------
 CREATE OR REPLACE FUNCTION public.annuler_deploiement(p_lot uuid, p_appliquer boolean DEFAULT false)
@@ -20235,7 +20240,8 @@ CREATE OR REPLACE FUNCTION public.claude_deployer_equipements(
     p_gamme_ids        uuid[]  DEFAULT NULL,
     p_ignorer_doublons boolean DEFAULT true,
     p_appliquer        boolean DEFAULT false,
-    p_code             text    DEFAULT NULL)
+    p_code             text    DEFAULT NULL,
+    p_quantite         integer DEFAULT 1)
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY INVOKER
@@ -20287,14 +20293,14 @@ BEGIN
     FROM public.equipements e WHERE e.categorie_id = p_categorie_id;
     v_code := upper(substr(md5(concat_ws('|',
         'deployer_equipements', p_categorie_id, v_lieux::text, coalesce(v_valeurs::text, ''), v_gammes::text,
-        v_ignorer, (SELECT auth.uid())::text, v_etat, v_cat.updated_at)), 1, 8));
+        v_ignorer, coalesce(p_quantite, 1), (SELECT auth.uid())::text, v_etat, v_cat.updated_at)), 1, 8));
     IF v_appl AND upper(btrim(coalesce(p_code, ''))) IS DISTINCT FROM v_code THEN
         RAISE EXCEPTION 'Code de confirmation absent, faux ou périmé (la demande ou la flotte a changé) : refais l''aperçu et montre-le avant d''enregistrer.';
     END IF;
 
     -- deployer_equipements (184) : droits, site unique, gabarit, valeurs,
     -- doublons, gammes ; joue puis annule en aperçu.
-    v_res := public.deployer_equipements(p_categorie_id, v_lieux, v_valeurs, v_gammes, v_ignorer, v_appl);
+    v_res := public.deployer_equipements(p_categorie_id, v_lieux, v_valeurs, v_gammes, v_ignorer, v_appl, coalesce(p_quantite, 1));
 
     v_doublons := jsonb_array_length(v_res->'doublons');
     IF (v_res->>'a_creer')::int = 0 THEN
@@ -20306,6 +20312,11 @@ BEGIN
     END IF;
     IF cardinality(v_gammes) = 0 THEN
         v_alertes := v_alertes || to_jsonb('Aucun plan de maintenance choisi : ces équipements n''entreront dans aucun OT.'::text);
+    END IF;
+
+    -- 196 : une flotte sans vignette donne des équipements sans image : on le dit.
+    IF v_cat.miniature_id IS NULL THEN
+        v_alertes := v_alertes || to_jsonb('Cette flotte n''a pas de vignette : les équipements créés seront sans image. Ajoute-la à la flotte dans l''application.'::text);
     END IF;
 
     RETURN jsonb_build_object(
@@ -20320,6 +20331,7 @@ BEGIN
                                    'niveau', v_sel->'niveau', 'type_lieu', v_sel->'type_local')) END,
         'lieux', v_res->'lieux_demandes',
         'a_creer', v_res->'a_creer',
+        'quantite_par_lieu', coalesce(p_quantite, 1),
         'deja_equipes', v_doublons,
         'doublons_ignores', v_ignorer,
         'deja_equipes_exemples', (
@@ -20343,7 +20355,7 @@ BEGIN
 END;
 $$;
 
-COMMENT ON FUNCTION public.claude_deployer_equipements(uuid, jsonb, jsonb, uuid[], boolean, boolean, text) IS
+COMMENT ON FUNCTION public.claude_deployer_equipements(uuid, jsonb, jsonb, uuid[], boolean, boolean, text, integer) IS
     'Geste Claude (186) : déploie une flotte (sous-catégorie de parc) dans des lieux du SITE de la flotte. La base résout les lieux : { local_ids } ou { batiment, niveau?, type_local? } par leurs noms, sans ambiguïté, 500 au plus (lieux_selection_deploiement). Appelle deployer_equipements (184) en aperçu puis en application. Code lié à la liste triée des lieux, aux valeurs, aux plans de maintenance, aux doublons, à la personne et à l''état de la flotte (nombre et dernière mise à jour de ses équipements). Rendu sans identifiant. SECURITY INVOKER : admin, manager, technicien sur leurs sites.';
 
 -- ─── 3. Annuler un déploiement récent d'une flotte ───────────────────────────
@@ -20462,13 +20474,13 @@ REVOKE ALL ON FUNCTION public.normaliser_gabarit(jsonb) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.choisir_par_nom(text, text, jsonb) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.lieux_selection_deploiement(uuid, jsonb) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.claude_creer_modele_equipement(uuid, text, uuid, text, jsonb, boolean, uuid, text, boolean, text) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.claude_deployer_equipements(uuid, jsonb, jsonb, uuid[], boolean, boolean, text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.claude_deployer_equipements(uuid, jsonb, jsonb, uuid[], boolean, boolean, text, integer) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.claude_annuler_deploiement(uuid, integer, boolean, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.normaliser_gabarit(jsonb) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.choisir_par_nom(text, text, jsonb) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.lieux_selection_deploiement(uuid, jsonb) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.claude_creer_modele_equipement(uuid, text, uuid, text, jsonb, boolean, uuid, text, boolean, text) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.claude_deployer_equipements(uuid, jsonb, jsonb, uuid[], boolean, boolean, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.claude_deployer_equipements(uuid, jsonb, jsonb, uuid[], boolean, boolean, text, integer) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.claude_annuler_deploiement(uuid, integer, boolean, text) TO authenticated;
 
 -- =============================================================================

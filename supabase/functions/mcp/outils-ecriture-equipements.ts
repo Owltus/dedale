@@ -497,6 +497,7 @@ export const OUTILS_ECRITURE_EQUIPEMENTS: Outil[] = [
       'Pose UN équipement d’une flotte dans chaque lieu choisi, en une fois (ex. « un détecteur dans chaque chambre du R+2 »), rattaché aux plans de maintenance choisis (leurs OT ouverts sont mis à jour). UN site par appel (celui de la flotte), 500 lieux au plus. ' +
       'Les lieux : soit un bâtiment (avec niveau et type de lieu facultatifs), par leurs noms — Dédale les résout et refuse un nom ambigu —, soit les local_ids de l’outil lieux. ' +
       'Un lieu qui a déjà un équipement de la flotte est un doublon, ignoré par défaut. La valeur principale de type texte prend le nom du lieu. ' +
+      'Plusieurs identiques dans chaque lieu : quantite (1 à 20). Des emplacements différents dans un même lieu : un lot par emplacement, avec valeurs.' +
       'Avant : outils flottes (flotte, gabarit), lieux (arbre), plan_maintenance. Aperçu TOUJOURS montré avant, puis enregistrement après un oui explicite. Se défait avec annuler_deploiement.',
     inputSchema: {
       type: 'object',
@@ -531,6 +532,14 @@ export const OUTILS_ECRITURE_EQUIPEMENTS: Outil[] = [
           maxItems: PLAFONDS.plans,
           description: 'Noms des plans de maintenance du site à rattacher (outil plan_maintenance)',
         },
+        quantite: {
+          type: 'integer',
+          minimum: 1,
+          maximum: 20,
+          default: 1,
+          description:
+            'Nombre d’équipements posés dans CHAQUE lieu (1 à 20, 1 par défaut). Deux éclairages identiques dans une chambre : 2. Les emplacements différents se donnent dans valeurs, en un lot par emplacement.',
+        },
         ignorer_doublons: {
           type: 'boolean',
           default: true,
@@ -550,6 +559,7 @@ export const OUTILS_ECRITURE_EQUIPEMENTS: Outil[] = [
         `${PLAFONDS.valeurs} caractéristiques au plus`,
       ).optional(),
       plans_maintenance: z.array(z.string().trim().min(1).max(200)).max(PLAFONDS.plans).default([]),
+      quantite: z.number().int().min(1).max(20).default(1),
       ignorer_doublons: z.boolean().default(true),
       appliquer,
       code,
@@ -561,6 +571,7 @@ export const OUTILS_ECRITURE_EQUIPEMENTS: Outil[] = [
         site?: string
         valeurs?: Record<string, unknown>
         plans_maintenance: string[]
+        quantite: number
         ignorer_doublons: boolean
         appliquer: boolean
         code?: string
@@ -582,6 +593,7 @@ export const OUTILS_ECRITURE_EQUIPEMENTS: Outil[] = [
           p_ignorer_doublons: a.ignorer_doublons,
           p_appliquer: a.appliquer,
           p_code: a.code ?? null,
+          p_quantite: a.quantite,
         },
         a.appliquer,
         APRES_DEPLOIEMENT,
