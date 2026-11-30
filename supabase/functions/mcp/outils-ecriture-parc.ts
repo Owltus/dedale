@@ -789,7 +789,93 @@ const supprimerEquipements: Outil = {
   },
 }
 
+// Flotte à partir d'un modèle DÉJÀ sur le site (194) : le geste qui manquait entre
+// la Bibliothèque et le déploiement. La flotte recopie le modèle, sans lien.
+const creerFlotte: Outil = {
+  name: 'creer_flotte',
+  title: 'Créer une flotte à partir d’un modèle du site',
+  description:
+    'Crée une flotte (sous-catégorie de parc) qui recopie un modèle DÉJÀ présent sur UN site, sans lien avec lui (sa copie vit sa vie propre). ' +
+    'Pour déployer ensuite des équipements de ce modèle (deployer_equipements). Ne sert pas au modèle du commun : celui-ci s’installe d’abord (installer_modele). ' +
+    'Avant : bibliotheque (modèle du site) et flottes (catégories de parc du site). Aperçu d’abord, puis enregistrement après accord.',
+  inputSchema: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['modele', 'categorie_parc'],
+    properties: {
+      site: { type: 'string', description: 'Nom du site (obligatoire si la personne en a plusieurs)' },
+      modele: { type: 'string', description: 'Nom du modèle du site (outil bibliotheque, origine site)' },
+      categorie: { type: 'string', description: 'Catégorie du modèle, pour lever une ambiguïté de nom' },
+      categorie_parc: {
+        type: 'string',
+        description: 'Catégorie de parc où ranger la flotte (outil flottes, champ categorie)',
+      },
+      nom_flotte: { type: 'string', description: 'Nom de la flotte ; absent = le nom du modèle' },
+      valeur_principale: {
+        type: 'string',
+        description:
+          'Caractéristique TEXTE qui nomme chaque équipement (ex. « Éclairage ») : au déploiement, elle prend le nom du lieu',
+      },
+      ...PROPRIETES_CONFIRMATION,
+    },
+  },
+  annotations: ECRITURE,
+  schema: z.object({
+    site,
+    modele: z.string().trim().min(1).max(120),
+    categorie: z.string().trim().max(120).optional(),
+    categorie_parc: z.string().trim().min(1).max(120),
+    nom_flotte: z.string().trim().min(1).max(120).optional(),
+    valeur_principale: z.string().trim().max(60).optional(),
+    appliquer,
+    code,
+  }).strict(),
+  run: async (
+    a: {
+      site?: string
+      modele: string
+      categorie?: string
+      categorie_parc: string
+      nom_flotte?: string
+      valeur_principale?: string
+      appliquer: boolean
+      code?: string
+    },
+    ctx: Contexte,
+  ) => {
+    await exigerGestesParc(ctx)
+    const s = await siteUnique(ctx, a.site)
+    const m = await resoudreModele(ctx, [s], a.modele, 'site', a.categorie)
+    const parc = await resoudreCategorieParc(ctx, s.id, a.categorie_parc)
+    const r = (await geste(
+      ctx,
+      'claude_creer_flotte',
+      {
+        p_modele_id: m.id,
+        p_categorie_parc_id: parc.id,
+        p_nom: a.nom_flotte ?? null,
+        p_valeur_principale: a.valeur_principale ?? null,
+        p_appliquer: a.appliquer,
+        p_code: a.code ?? null,
+      },
+      a.appliquer,
+      APRES_INSTALLATION,
+    )) as Record<string, unknown>
+    return {
+      mode: r.mode,
+      site: r.site,
+      flotte: r.flotte,
+      categorie: r.categorie,
+      modele: r.modele,
+      valeur_principale: r.valeur_principale,
+      caracteristiques: r.caracteristiques,
+      code_confirmation: r.code_confirmation,
+    }
+  },
+}
+
 export const OUTILS_ECRITURE_PARC: Outil[] = [
+  creerFlotte,
   installerModele,
   modifierModele,
   modifierFlotte,

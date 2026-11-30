@@ -80,6 +80,8 @@ export const REGLES_METIER: Record<string, string> = {
   modifier_lieux: APERCU_CORRECTION,
   modifier_modele: APERCU_CORRECTION,
   modifier_flotte: APERCU_CORRECTION,
+  creer_flotte:
+    'Modèle déjà sur le site mais pas de flotte : creer_flotte (aperçu puis code), puis deployer_equipements. Le commun, lui, s’installe d’abord (installer_modele).',
   modifier_equipements: APERCU_CORRECTION,
   deplacer_equipements: APERCU_CORRECTION,
   supprimer_equipements: 'Dis lesquels sont gardés et pourquoi (leur historique).',

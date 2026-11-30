@@ -21170,6 +21170,110 @@ BEGIN
 END;
 $$;
 
+-- 194 : flotte à partir d'un modèle déjà sur le site (connecteur, aperçu puis code).
+CREATE OR REPLACE FUNCTION public.claude_creer_flotte(
+    p_modele_id         uuid,
+    p_categorie_parc_id uuid,
+    p_nom               text    DEFAULT NULL,
+    p_valeur_principale text    DEFAULT NULL,
+    p_appliquer         boolean DEFAULT false,
+    p_code              text    DEFAULT NULL)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path TO ''
+AS $$
+DECLARE
+    v_role      text;
+    v_appl      boolean := coalesce(p_appliquer, false);
+    v_m         public.modeles_equipements%ROWTYPE;
+    v_p         public.categories%ROWTYPE;
+    v_nom       text;
+    v_vp        text;
+    v_champs    jsonb;
+    v_code      text;
+    v_new       uuid;
+    v_site_nom  text;
+BEGIN
+    PERFORM public.exiger_ecriture_claude();
+    v_role := public.current_role();
+    IF v_role IS NULL OR v_role NOT IN ('admin', 'manager', 'technicien') THEN
+        RAISE EXCEPTION 'Création refusée : ton rôle ne permet pas de créer une flotte.'
+            USING ERRCODE = 'insufficient_privilege';
+    END IF;
+
+    SELECT * INTO v_m FROM public.modeles_equipements WHERE id = p_modele_id;
+    IF NOT FOUND OR v_m.site_id IS NULL OR NOT public.has_site_access(v_m.site_id) THEN
+        RAISE EXCEPTION 'Modèle introuvable, du commun, ou hors de tes sites : le modèle du commun s''installe d''abord sur le site (installer_modele).';
+    END IF;
+
+    SELECT * INTO v_p FROM public.categories WHERE id = p_categorie_parc_id;
+    IF NOT FOUND OR v_p.scope <> 'parc' OR v_p.parent_id IS NOT NULL
+       OR v_p.site_id IS DISTINCT FROM v_m.site_id THEN
+        RAISE EXCEPTION 'Catégorie de parc introuvable pour ce site : il faut une catégorie racine de parc du même site (outil flottes).';
+    END IF;
+
+    v_nom := coalesce(nullif(btrim(p_nom), ''), v_m.nom);
+    IF length(v_nom) > 120 THEN
+        RAISE EXCEPTION 'Nom de la flotte : 1 à 120 caractères.';
+    END IF;
+    IF EXISTS (
+        SELECT 1 FROM public.categories
+         WHERE parent_id = v_p.id AND lower(nom) = lower(v_nom)
+    ) THEN
+        RAISE EXCEPTION 'Une flotte « % » existe déjà sous « % » : choisis un autre nom.', v_nom, v_p.nom;
+    END IF;
+
+    v_champs := coalesce(v_m.specifications -> 'champs', '[]'::jsonb);
+    v_vp := nullif(btrim(coalesce(p_valeur_principale, '')), '');
+    IF v_vp IS NOT NULL AND NOT EXISTS (
+        SELECT 1 FROM jsonb_array_elements(v_champs) e
+         WHERE e ->> 'cle' = v_vp AND e ->> 'type' = 'texte'
+    ) THEN
+        RAISE EXCEPTION 'La valeur principale doit être une caractéristique de type texte du modèle (« % » n''en est pas une).', v_vp;
+    END IF;
+
+    v_code := upper(substr(md5(concat_ws('|', 'creer_flotte', p_modele_id, p_categorie_parc_id,
+                                         v_nom, coalesce(v_vp, ''), v_champs::text)), 1, 8));
+    IF v_appl AND upper(btrim(coalesce(p_code, ''))) IS DISTINCT FROM v_code THEN
+        RAISE EXCEPTION 'Code de confirmation absent, faux ou périmé : refais l''aperçu avant d''enregistrer.';
+    END IF;
+
+    BEGIN
+        INSERT INTO public.categories
+            (nom, scope, site_id, parent_id, description, specifications, valeur_principale, est_actif)
+        VALUES
+            (v_nom, 'parc', v_m.site_id, v_p.id, v_m.description,
+             jsonb_build_object('champs', v_champs), v_vp, true)
+        RETURNING id INTO v_new;
+        IF NOT v_appl THEN
+            RAISE EXCEPTION USING ERRCODE = 'P0A01', MESSAGE = 'aperçu';
+        END IF;
+    EXCEPTION WHEN SQLSTATE 'P0A01' THEN
+        NULL;
+    END;
+
+    SELECT nom INTO v_site_nom FROM public.sites WHERE id = v_m.site_id;
+    RETURN jsonb_build_object(
+        'mode', CASE WHEN v_appl THEN 'enregistré' ELSE 'aperçu (rien n''est enregistré)' END,
+        'code_confirmation', CASE WHEN v_appl THEN NULL ELSE v_code END,
+        'site', v_site_nom,
+        'flotte', v_nom,
+        'categorie', v_p.nom,
+        'modele', v_m.nom,
+        'valeur_principale', v_vp,
+        'caracteristiques', v_champs,
+        'flotte_id', CASE WHEN v_appl THEN v_new END);
+END;
+$$;
+
+REVOKE EXECUTE ON FUNCTION public.claude_creer_flotte(uuid, uuid, text, text, boolean, text) FROM PUBLIC, anon;
+
+COMMENT ON FUNCTION public.claude_creer_flotte(uuid, uuid, text, text, boolean, text) IS
+    'Connecteur (194) : crée une flotte (sous-catégorie de parc) à partir d''un modèle déjà installé sur le site, sans lien, en aperçu puis enregistrement avec code.';
+
+
+
 COMMENT ON FUNCTION public.claude_modifier_flotte(uuid, text, text, jsonb, text, boolean, text) IS
     'Geste Claude (188) : modifie une flotte (sous-catégorie de parc) — nom, description (vide = effacée), caractéristiques (liste complète, normaliser_gabarit), valeur principale (vide = effacée) ; NULL = inchangé. Le gabarit est propagé aux équipements par propager_gabarit_sous_categorie (178) avec la fusion de l''appli (valeur gardée par nom, sinon défaut), sous l''indicateur de lot (187) : une synchro par gamme. Refuse le gabarit d''une flotte encore liée à un modèle. Aperçu : équipements touchés, caractéristiques ajoutées / retirées / modifiées, valeurs perdues. Code lié aux paramètres normalisés, à la personne, à la flotte et à ses équipements. Rendu sans identifiant. SECURITY INVOKER : admin, manager, technicien sur leurs sites.';
 
