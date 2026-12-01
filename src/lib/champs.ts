@@ -121,6 +121,11 @@ export const champSchema = z
      */
     libelleB: z.string().trim().max(30).optional(),
     requis: z.boolean(),
+    /**
+     * Caractéristique FIXE du produit (ex. le culot d'une ampoule) : affichée, jamais
+     * modifiable sur l'équipement ni au déploiement. La base la garde (trigger 197).
+     */
+    fixe: z.boolean().optional(),
     /** Valeur par défaut (sur le modèle). */
     defaut: champValeurSchema,
     /** Valeur saisie (sur l'équipement). */

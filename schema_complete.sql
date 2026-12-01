@@ -2106,6 +2106,73 @@ BEGIN
 END;
 $$;
 
+-- 197 : caractéristiques fixes (culot), appliquées par trigger sur equipements.
+CREATE OR REPLACE FUNCTION public.appliquer_caracteristiques_fixes()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+    v_gabarit jsonb;
+    v_fixes   text[];
+    v_champs  jsonb;
+BEGIN
+    SELECT c.specifications INTO v_gabarit
+      FROM public.categories c
+     WHERE c.id = NEW.categorie_id;
+    IF v_gabarit IS NULL OR jsonb_typeof(v_gabarit -> 'champs') <> 'array'
+       OR NEW.specifications IS NULL OR jsonb_typeof(NEW.specifications -> 'champs') <> 'array' THEN
+        RETURN NEW;
+    END IF;
+
+    SELECT coalesce(array_agg(g ->> 'cle'), '{}') INTO v_fixes
+      FROM jsonb_array_elements(v_gabarit -> 'champs') g
+     WHERE (g ->> 'fixe')::boolean IS TRUE;
+    IF cardinality(v_fixes) = 0 THEN
+        RETURN NEW;
+    END IF;
+
+    SELECT jsonb_agg(
+               CASE WHEN (x.e ->> 'cle') = ANY (v_fixes) THEN
+                   (x.e || '{"fixe": true}'::jsonb) || jsonb_build_object('valeur',
+                       CASE WHEN TG_OP = 'UPDATE' THEN
+                           coalesce(
+                               (SELECT o.e -> 'valeur'
+                                  FROM jsonb_array_elements(OLD.specifications -> 'champs') o(e)
+                                 WHERE o.e ->> 'cle' = x.e ->> 'cle' LIMIT 1),
+                               (SELECT g -> 'defaut'
+                                  FROM jsonb_array_elements(v_gabarit -> 'champs') g
+                                 WHERE g ->> 'cle' = x.e ->> 'cle' LIMIT 1),
+                               'null'::jsonb)
+                       ELSE
+                           coalesce(
+                               (SELECT g -> 'defaut'
+                                  FROM jsonb_array_elements(v_gabarit -> 'champs') g
+                                 WHERE g ->> 'cle' = x.e ->> 'cle' LIMIT 1),
+                               'null'::jsonb)
+                       END)
+               ELSE x.e END
+               ORDER BY x.ord)
+      INTO v_champs
+      FROM jsonb_array_elements(NEW.specifications -> 'champs') WITH ORDINALITY x(e, ord);
+
+    NEW.specifications := jsonb_set(NEW.specifications, '{champs}', v_champs);
+    RETURN NEW;
+END;
+$$;
+
+COMMENT ON FUNCTION public.appliquer_caracteristiques_fixes() IS
+    '(197) Caractéristique fixe (culot) : à chaque écriture d''un équipement, la valeur fixe est celle du gabarit à la pose, celle déjà enregistrée ensuite. Lit le gabarit de la flotte (SECURITY DEFINER).';
+
+DROP TRIGGER IF EXISTS trg_caracteristiques_fixes ON public.equipements;
+CREATE TRIGGER trg_caracteristiques_fixes
+    BEFORE INSERT OR UPDATE OF specifications, categorie_id ON public.equipements
+    FOR EACH ROW EXECUTE FUNCTION public.appliquer_caracteristiques_fixes();
+
+REVOKE EXECUTE ON FUNCTION public.appliquer_caracteristiques_fixes() FROM PUBLIC, anon, authenticated;
+
+
 CREATE TRIGGER trg_equipements_check_categorie
     BEFORE INSERT OR UPDATE OF categorie_id, local_id ON equipements
     FOR EACH ROW EXECUTE FUNCTION public.check_equipement_categorie_scope();

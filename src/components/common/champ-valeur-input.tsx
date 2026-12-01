@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import {
   estDoubleReference,
+  formatChampValeur,
   type Champ,
   type ChampValeur,
   type DoubleReference,
@@ -95,6 +96,17 @@ export function ChampValeurInput({
 }: ChampValeurInputProps) {
   const fieldId = useId()
   const label = champ.cle
+
+  // Caractéristique fixe (culot, etc.) : lecture seule, valeur du modèle.
+  if (champ.fixe) {
+    const texte = formatChampValeur(champ, value ?? champ.defaut)
+    return (
+      <div className="space-y-1">
+        <p className="text-sm font-medium">{label}</p>
+        <p className="text-sm text-muted-foreground">{texte || '—'}</p>
+      </div>
+    )
+  }
 
   switch (champ.type) {
     case 'nombre':
