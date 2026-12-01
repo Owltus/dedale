@@ -25,18 +25,21 @@ export const equipementsQueries = {
         siteId === null
           ? skipToken
           : async ({ signal }) => {
-              const { data } = await supabase
-                .from('v_equipements_complet')
-                .select('*')
-                .eq('site_id', siteId)
-                // 105 : plus de colonne nom sur equipements — tri par nom de
-                // catégorie (regroupe les équipements du même type), puis par
-                // identifiant à l'intérieur d'un même type.
-                .order('categorie_nom')
-                .order('code_inventaire')
-                .abortSignal(signal)
-                .throwOnError()
-              return data
+              // Toutes les lignes : PostgREST coupe à 1 000 sans le dire, et un site peut
+              // en avoir davantage (1 263 ici). 105 : tri par catégorie puis identifiant,
+              // avec l'identifiant en dernier critère pour une pagination stable.
+              return toutesLesLignes((debut, fin) =>
+                supabase
+                  .from('v_equipements_complet')
+                  .select('*')
+                  .eq('site_id', siteId)
+                  .order('categorie_nom')
+                  .order('code_inventaire')
+                  .order('id')
+                  .range(debut, fin)
+                  .abortSignal(signal)
+                  .throwOnError(),
+              )
             },
     }),
 
