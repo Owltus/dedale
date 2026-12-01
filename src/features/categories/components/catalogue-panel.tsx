@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { cheminCategorie } from '@/features/categories/chemin'
 import {
   CopyPlus,
   Folder,
@@ -297,9 +298,10 @@ export function CataloguePanel<T extends CatalogueModele>({
   // ses frères. Le chemin réel (et non le `path` courant) garde l'URL cohérente
   // même après un déplacement de catégorie. Catalogue plat → chemin = [la catégorie].
   const goToModele = (m: T, opts?: { replace?: boolean }) => {
-    const cat = cats.find((c) => c.id === m.categorie_id)
+    // Chemin complet (racine → sous-catégorie) : sans la racine, l'URL ne se résout pas.
+    const chemin = cheminCategorie(cats, m.categorie_id)
     const siblings = modeles.filter((x) => x.categorie_id === m.categorie_id)
-    goToLeaf(cat ? [cat] : [], segOfUnique(m, siblings), {
+    goToLeaf(chemin, segOfUnique(m, siblings), {
       replace: opts?.replace,
     })
   }
