@@ -110,6 +110,18 @@ Deno.test('session expirée : erreur dédiée, pas de lecture silencieuse', asyn
   await assertRejects(() => dm.listerLeger(1), SessionExpiree)
 })
 
+Deno.test("liste : filtre d'assignation forcé à « tous », jamais celui mémorisé par la session", async () => {
+  const urls: URL[] = []
+  const f = ((url: string | URL | Request) => {
+    urls.push(new URL(String(url)))
+    return Promise.resolve(new Response(LISTE, { status: 200 }))
+  }) as typeof fetch
+  const dm = new Dmbook({ base: BASE, carnet: '1', fetch: f })
+  await dm.listerLeger(1, ['ouvert'])
+  assertEquals(urls[0].searchParams.get('assigned_to'), '0')
+  assertEquals(urls[0].searchParams.getAll('status_custom[]'), ['1003'])
+})
+
 Deno.test('liste complète : « complet » seulement si le nombre lu égale le total affiché', async () => {
   const { f } = faux({ '/tickets/1': [200, LISTE.replace('Total : <strong>2</strong>', 'Total : <strong>3</strong>')] })
   const dm = new Dmbook({ base: BASE, carnet: '1', fetch: f })

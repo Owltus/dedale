@@ -273,7 +273,10 @@ export class Dmbook {
   // --- Lecture -----------------------------------------------------------------
 
   #urlListe(page: number, statuts: Statut[]) {
-    const p = new URLSearchParams({ page: String(page), sort: '-created_at' })
+    // assigned_to=0 = tous les tickets, quelle que soit l'assignation. Dmbook MÉMORISE ce
+    // filtre dans la session : sans lui, une session restée sur « non assignés » (-1) ou sur
+    // une personne renvoie une liste partielle, voire vide (relevé le 06/12/2026).
+    const p = new URLSearchParams({ page: String(page), sort: '-created_at', assigned_to: '0' })
     for (const v of ['10', '20', '30']) p.append('priority[]', v)
     for (const v of ['-1', '-2', '-3']) p.append('status[]', v)
     for (const s of statuts) p.append('status_custom[]', STATUT[s])

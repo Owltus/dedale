@@ -19453,6 +19453,8 @@ $$;
 COMMENT ON FUNCTION public.deployer_equipements(uuid, uuid[], jsonb, uuid[], boolean, boolean, integer) IS
     '(184) Déploie une sous-catégorie de parc (flotte) dans 1 à 500 lieux d''UN site, en une transaction : un équipement par lieu (gabarit du modèle ou de la sous-catégorie + défauts + p_valeurs ; valeur principale texte = nom du lieu), rattaché aux plans de maintenance p_gamme_ids (du site), OT ouverts synchronisés une fois par gamme. Doublon = la sous-catégorie a déjà un équipement dans le lieu : ignoré si p_ignorer_doublons. p_appliquer = false : aperçu joué puis annulé. Retour : site, sous_categorie, a_creer, doublons, par_batiment_niveau, exemples, gammes (operations_ajoutees_ot_ouverts), lot, equipement_ids. SECURITY INVOKER : admin, manager, technicien sur leurs sites.';
 
+-- (198) Une nouvelle signature reçoit EXECUTE pour PUBLIC (donc anon) : la 196 l'avait oublié.
+REVOKE ALL ON FUNCTION public.deployer_equipements(uuid, uuid[], jsonb, uuid[], boolean, boolean, integer) FROM PUBLIC, anon;
 GRANT  EXECUTE ON FUNCTION public.deployer_equipements(uuid, uuid[], jsonb, uuid[], boolean, boolean, integer) TO authenticated, service_role;
 
 -- 5. Annuler un déploiement -----------------------------------------------------
