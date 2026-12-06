@@ -310,6 +310,142 @@
         }
       }
     },
+    "chambres_etat": {
+      "checks": {
+        "chambres_etat_acces_valide": "CHECK ((etat_acces = ANY (ARRAY['libre'::text, 'liberee'::text, 'arrivee_attendue'::text, 'depart_attendu'::text, 'recouche'::text, 'occupee'::text, 'hors_service'::text, 'ne_pas_deranger'::text, 'inconnu'::text])))",
+        "chambres_etat_menage_valide": "CHECK ((menage = ANY (ARRAY['propre'::text, 'sale'::text, 'pickup'::text, 'inspectee'::text])))"
+      },
+      "colonnes": {
+        "accessible": {
+          "aUnDefaut": false,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": true,
+          "precision": null,
+          "type": "boolean"
+        },
+        "apres_midi": {
+          "aUnDefaut": false,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": false,
+          "precision": null,
+          "type": "text"
+        },
+        "arrivee_heure": {
+          "aUnDefaut": false,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": true,
+          "precision": null,
+          "type": "text"
+        },
+        "brut": {
+          "aUnDefaut": true,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": false,
+          "precision": null,
+          "type": "jsonb"
+        },
+        "depart_heure": {
+          "aUnDefaut": false,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": true,
+          "precision": null,
+          "type": "text"
+        },
+        "early": {
+          "aUnDefaut": true,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": false,
+          "precision": null,
+          "type": "boolean"
+        },
+        "etat_acces": {
+          "aUnDefaut": false,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": false,
+          "precision": null,
+          "type": "text"
+        },
+        "hors_service_jusqu_au": {
+          "aUnDefaut": false,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": true,
+          "precision": null,
+          "type": "date"
+        },
+        "late": {
+          "aUnDefaut": true,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": false,
+          "precision": null,
+          "type": "boolean"
+        },
+        "local_id": {
+          "aUnDefaut": false,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": false,
+          "precision": null,
+          "type": "uuid"
+        },
+        "matin": {
+          "aUnDefaut": false,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": false,
+          "precision": null,
+          "type": "text"
+        },
+        "menage": {
+          "aUnDefaut": false,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": true,
+          "precision": null,
+          "type": "text"
+        },
+        "numero_pms": {
+          "aUnDefaut": false,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": false,
+          "precision": null,
+          "type": "text"
+        },
+        "pickup": {
+          "aUnDefaut": true,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": false,
+          "precision": null,
+          "type": "boolean"
+        },
+        "pms_le": {
+          "aUnDefaut": false,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": false,
+          "precision": null,
+          "type": "timestamp with time zone"
+        },
+        "site_id": {
+          "aUnDefaut": false,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": false,
+          "precision": null,
+          "type": "uuid"
+        }
+      }
+    },
     "contrats": {
       "checks": {
         "contrats_cycle_positif": "CHECK (((duree_cycle_mois IS NULL) OR (duree_cycle_mois > 0)))",
@@ -4405,6 +4541,110 @@
           "nullable": false,
           "precision": null,
           "type": "text"
+        }
+      }
+    },
+    "stayntouch_connexions": {
+      "checks": {
+        "stayntouch_connexions_base_valide": "CHECK ((base ~ '^https://[a-z0-9-]+(\\.[a-z0-9-]+)*\\.stayntouch\\.com$'::text))",
+        "stayntouch_connexions_etat_valide": "CHECK ((etat = ANY (ARRAY['jamais_connecte'::text, 'ok'::text, 'code_requis'::text, 'pause'::text, 'erreur'::text])))"
+      },
+      "colonnes": {
+        "base": {
+          "aUnDefaut": false,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": false,
+          "precision": null,
+          "type": "text"
+        },
+        "compte_masque": {
+          "aUnDefaut": false,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": true,
+          "precision": null,
+          "type": "text"
+        },
+        "dernier_passage": {
+          "aUnDefaut": false,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": true,
+          "precision": null,
+          "type": "timestamp with time zone"
+        },
+        "derniere_connexion": {
+          "aUnDefaut": false,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": true,
+          "precision": null,
+          "type": "timestamp with time zone"
+        },
+        "etat": {
+          "aUnDefaut": true,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": false,
+          "precision": null,
+          "type": "text"
+        },
+        "hotel_uuid": {
+          "aUnDefaut": false,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": false,
+          "precision": null,
+          "type": "uuid"
+        },
+        "maj_le": {
+          "aUnDefaut": true,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": false,
+          "precision": null,
+          "type": "timestamp with time zone"
+        },
+        "message": {
+          "aUnDefaut": false,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": true,
+          "precision": null,
+          "type": "text"
+        },
+        "regle_le": {
+          "aUnDefaut": false,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": true,
+          "precision": null,
+          "type": "timestamp with time zone"
+        },
+        "regle_par": {
+          "aUnDefaut": false,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": true,
+          "precision": null,
+          "type": "uuid"
+        },
+        "site_id": {
+          "aUnDefaut": false,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": false,
+          "precision": null,
+          "type": "uuid"
+        },
+        "verrou_jusqu_a": {
+          "aUnDefaut": false,
+          "echelle": null,
+          "longueurMax": null,
+          "nullable": true,
+          "precision": null,
+          "type": "timestamp with time zone"
         }
       }
     },

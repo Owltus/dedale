@@ -23034,3 +23034,337 @@ CREATE TRIGGER trg_miniature_modele_suivie
 
 REVOKE EXECUTE ON FUNCTION public.trg_fn_miniature_flotte_suivie() FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.trg_fn_miniature_modele_suivie() FROM PUBLIC, anon, authenticated;
+
+
+-- =============================================================================
+-- 199 — Ranger l'état des chambres StayNTouch et la connexion par site
+-- =============================================================================
+-- Symptôme corrigé : sur une DI, le technicien ne sait pas s'il peut entrer dans
+-- la chambre (occupée, recouche, libérée…). L'info vit dans le PMS StayNTouch et
+-- n'était lue que par une extension Firefox, onglet ouvert (plan sync-stayntouch).
+--
+-- Cause : aucune place en base pour un état venu du PMS, ni pour une connexion
+-- serveur à StayNTouch.
+--
+-- Correctif (patron Dmbook, ADR 0016) :
+--   1. stayntouch_connexions : une connexion par site (état, verrou) ; identifiants
+--      et jetons dans le COFFRE (stayntouch_identifiants_<site>, stayntouch_session_<site>),
+--      jamais dans la table ; service_role seul.
+--   2. chambres_etat : état COURANT d'une chambre (pas d'historique), écrit par le
+--      serveur seul ; lu par admin / manager / technicien de SES sites (D5) ; publié
+--      en temps réel.
+--   3. stayntouch_poser_etats : rapproche « room_no » ↔ local « Chambre NNN » du site
+--      et remplace les états ; renvoie les numéros non rapprochés.
+--   4. Coffre (liste blanche de noms) et verrou, copies des fonctions Dmbook.
+-- Ne fait PAS : la tâche pg_cron et la clé de tâche (migration 200), aucune
+-- colonne sur locaux (doctrine 9), aucune donnée client stockée.
+--
+-- Innocuité : tables et fonctions NOUVELLES, rien d'existant n'est modifié hors la
+-- publication temps réel (ajout d'une table). Aucune ligne créée. Toute nouvelle
+-- fonction : REVOKE PUBLIC, anon (leçon de la 198).
+--
+-- Vérification après application :
+--     SELECT c.relname, c.relrowsecurity FROM pg_class c
+--     WHERE  c.relname IN ('stayntouch_connexions', 'chambres_etat');           -- 2 lignes, t
+--     SELECT polname FROM pg_policy WHERE polrelid = 'public.chambres_etat'::regclass;  -- chambres_etat_select
+--     SELECT tablename FROM pg_publication_tables
+--     WHERE  pubname = 'supabase_realtime' AND tablename = 'chambres_etat';     -- 1 ligne
+--     SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+--     WHERE  n.nspname = 'public' AND p.proname LIKE 'stayntouch%'
+--       AND  has_function_privilege('anon', p.oid, 'EXECUTE');                   -- 0 ligne
+-- =============================================================================
+
+
+-- ─── 1. Connexion par site ──────────────────────────────────────────────────
+
+CREATE TABLE IF NOT EXISTS public.stayntouch_connexions (
+    site_id            uuid PRIMARY KEY REFERENCES public.sites(id) ON DELETE CASCADE,
+    base               text NOT NULL
+                       CONSTRAINT stayntouch_connexions_base_valide
+                       CHECK (base ~ '^https://[a-z0-9-]+(\.[a-z0-9-]+)*\.stayntouch\.com$'),
+    hotel_uuid         uuid NOT NULL,
+    etat               text NOT NULL DEFAULT 'jamais_connecte'
+                       CONSTRAINT stayntouch_connexions_etat_valide
+                       CHECK (etat IN ('jamais_connecte', 'ok', 'code_requis', 'pause', 'erreur')),
+    message            text,
+    compte_masque      text,
+    derniere_connexion timestamptz,
+    dernier_passage    timestamptz,
+    verrou_jusqu_a     timestamptz,
+    regle_par          uuid REFERENCES public.users(id) ON DELETE SET NULL,
+    regle_le           timestamptz,
+    maj_le             timestamptz NOT NULL DEFAULT now()
+);
+
+COMMENT ON TABLE public.stayntouch_connexions IS
+    'État des chambres StayNTouch (199) : une connexion par site. Identifiants et jetons dans le coffre (stayntouch_identifiants_<site>, stayntouch_session_<site>), jamais ici. StayNTouch en LECTURE SEULE.';
+COMMENT ON COLUMN public.stayntouch_connexions.compte_masque IS
+    'Identifiant StayNTouch MASQUÉ (« p…@exemple.fr »), pour l''affichage (199).';
+
+ALTER TABLE public.stayntouch_connexions ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.stayntouch_connexions FROM anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.stayntouch_connexions TO service_role;
+
+-- ─── 2. État courant des chambres ───────────────────────────────────────────
+
+CREATE TABLE IF NOT EXISTS public.chambres_etat (
+    local_id              uuid PRIMARY KEY REFERENCES public.locaux(id) ON DELETE CASCADE,
+    site_id               uuid NOT NULL REFERENCES public.sites(id) ON DELETE CASCADE,
+    numero_pms            text NOT NULL,
+    etat_acces            text NOT NULL
+                          CONSTRAINT chambres_etat_acces_valide
+                          CHECK (etat_acces IN ('libre', 'liberee', 'arrivee_attendue', 'depart_attendu', 'recouche',
+                                                'occupee', 'hors_service', 'ne_pas_deranger', 'inconnu')),
+    accessible            boolean,
+    menage                text
+                          CONSTRAINT chambres_etat_menage_valide
+                          CHECK (menage IN ('propre', 'sale', 'pickup', 'inspectee')),
+    pickup                boolean NOT NULL DEFAULT false,
+    matin                 text NOT NULL,
+    apres_midi            text NOT NULL,
+    late                  boolean NOT NULL DEFAULT false,
+    early                 boolean NOT NULL DEFAULT false,
+    arrivee_heure         text,
+    depart_heure          text,
+    hors_service_jusqu_au date,
+    brut                  jsonb NOT NULL DEFAULT '{}'::jsonb,
+    pms_le                timestamptz NOT NULL,
+    CONSTRAINT chambres_etat_numero_unique UNIQUE (site_id, numero_pms)
+);
+
+CREATE INDEX IF NOT EXISTS idx_chambres_etat_site ON public.chambres_etat(site_id);
+
+COMMENT ON TABLE public.chambres_etat IS
+    'État COURANT des chambres venu de StayNTouch (199), écrit par le serveur seul. StayNTouch fait foi. Lu par admin / manager / technicien de leurs sites (D5). Aucune donnée client.';
+COMMENT ON COLUMN public.chambres_etat.brut IS
+    'Champs de STATUT StayNTouch utiles à rejouer la règle d''accès (jamais de nom ni de nombre de clients) (199).';
+COMMENT ON COLUMN public.chambres_etat.pms_le IS
+    'Instant de la lecture StayNTouch : au-delà de 15 min, le front affiche « état inconnu » (199).';
+COMMENT ON COLUMN public.chambres_etat.pickup IS
+    'Chambre en « pickup » : signal de petite intervention posé par la gouvernante (D3) (199).';
+
+ALTER TABLE public.chambres_etat ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.chambres_etat FROM anon, authenticated;
+GRANT SELECT ON public.chambres_etat TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.chambres_etat TO service_role;
+
+DROP POLICY IF EXISTS chambres_etat_select ON public.chambres_etat;
+CREATE POLICY chambres_etat_select ON public.chambres_etat
+    FOR SELECT TO authenticated
+    USING (
+        site_id = ANY ((SELECT public.mes_site_ids())::uuid[])
+        AND (SELECT public.current_role()) IN ('admin', 'manager', 'technicien')
+    );
+COMMENT ON POLICY chambres_etat_select ON public.chambres_etat IS
+    'Occupation des chambres = donnée hôtelière sensible : admin, manager, technicien de leurs sites seulement ; ni demandeur ni lecteur (D5) (199).';
+
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_publication_tables
+                   WHERE pubname = 'supabase_realtime' AND schemaname = 'public' AND tablename = 'chambres_etat') THEN
+        ALTER PUBLICATION supabase_realtime ADD TABLE public.chambres_etat;
+    END IF;
+END;
+$$;
+
+-- ─── 3. Droits et lecture pour le front ─────────────────────────────────────
+
+CREATE OR REPLACE FUNCTION public.stayntouch_peut_regler(p_site uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+    SELECT (SELECT public.current_role()) IN ('admin', 'manager', 'technicien')
+       AND NOT (SELECT public.via_connecteur())
+       AND public.has_site_access(p_site)
+$function$;
+
+CREATE OR REPLACE FUNCTION public.stayntouch_connexions_public()
+ RETURNS TABLE(site_id uuid, site_nom text, etat text, message text, compte_masque text,
+               derniere_connexion timestamptz, dernier_passage timestamptz, regle_par_nom text,
+               regle_le timestamptz, identifiants_enregistres boolean)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+    SELECT c.site_id, s.nom, c.etat, c.message, c.compte_masque,
+           c.derniere_connexion, c.dernier_passage, u.nom_complet, c.regle_le,
+           EXISTS (SELECT 1 FROM vault.secrets v WHERE v.name = 'stayntouch_identifiants_' || c.site_id)
+    FROM   public.stayntouch_connexions c
+    JOIN   public.sites s ON s.id = c.site_id
+    LEFT JOIN public.users u ON u.id = c.regle_par
+    WHERE  public.stayntouch_peut_regler(c.site_id)
+$function$;
+
+COMMENT ON FUNCTION public.stayntouch_peut_regler(uuid) IS
+    'État des chambres (199) : admin / manager / technicien du site, hors connecteur Claude.';
+COMMENT ON FUNCTION public.stayntouch_connexions_public() IS
+    'État des chambres (199) : état de la connexion StayNTouch des sites que la personne peut régler. Jamais d''identifiant ni de jeton.';
+
+-- ─── 4. Coffre ──────────────────────────────────────────────────────────────
+
+CREATE OR REPLACE FUNCTION public.stayntouch_nom_secret_valide(p_nom text)
+ RETURNS boolean
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO ''
+AS $function$
+    SELECT p_nom = 'stayntouch_cle_tache'
+        OR p_nom ~ '^stayntouch_(session|identifiants)_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+$function$;
+
+CREATE OR REPLACE FUNCTION public.stayntouch_secret_lire(p_nom text)
+ RETURNS text
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+    IF NOT public.stayntouch_nom_secret_valide(p_nom) THEN
+        RAISE EXCEPTION 'Secret StayNTouch inconnu : %', p_nom;
+    END IF;
+    RETURN (SELECT d.decrypted_secret FROM vault.decrypted_secrets d WHERE d.name = p_nom);
+END;
+$function$;
+
+-- p_valeur NULL = effacer le secret.
+CREATE OR REPLACE FUNCTION public.stayntouch_secret_ecrire(p_nom text, p_valeur text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+    v_id uuid;
+BEGIN
+    IF NOT public.stayntouch_nom_secret_valide(p_nom) OR p_nom = 'stayntouch_cle_tache' THEN
+        RAISE EXCEPTION 'Secret StayNTouch non modifiable : %', p_nom;
+    END IF;
+    SELECT s.id INTO v_id FROM vault.secrets s WHERE s.name = p_nom;
+    IF p_valeur IS NULL THEN
+        DELETE FROM vault.secrets WHERE id = v_id;
+    ELSIF v_id IS NULL THEN
+        PERFORM vault.create_secret(p_valeur, p_nom, 'État des chambres StayNTouch (199).');
+    ELSE
+        PERFORM vault.update_secret(v_id, p_valeur);
+    END IF;
+END;
+$function$;
+
+COMMENT ON FUNCTION public.stayntouch_secret_lire(text) IS
+    'État des chambres (199) : lit un secret stayntouch_* du coffre. Serveur seulement.';
+COMMENT ON FUNCTION public.stayntouch_secret_ecrire(text, text) IS
+    'État des chambres (199) : écrit ou efface (NULL) un secret stayntouch_session_/identifiants_<site>. Serveur seulement.';
+
+-- ─── 5. Verrou par site ─────────────────────────────────────────────────────
+
+CREATE OR REPLACE FUNCTION public.stayntouch_verrou_prendre(p_site uuid, p_secondes integer)
+ RETURNS boolean
+ LANGUAGE sql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+    WITH pris AS (
+        UPDATE public.stayntouch_connexions
+        SET    verrou_jusqu_a = now() + make_interval(secs => least(greatest(p_secondes, 10), 900))
+        WHERE  site_id = p_site AND (verrou_jusqu_a IS NULL OR verrou_jusqu_a < now())
+        RETURNING 1
+    )
+    SELECT EXISTS (SELECT 1 FROM pris)
+$function$;
+
+CREATE OR REPLACE FUNCTION public.stayntouch_verrou_rendre(p_site uuid)
+ RETURNS void
+ LANGUAGE sql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+    UPDATE public.stayntouch_connexions SET verrou_jusqu_a = NULL WHERE site_id = p_site
+$function$;
+
+-- ─── 6. Poser les états d'un passage ────────────────────────────────────────
+
+-- p_etats : tableau JSON d'objets { numero, etat_acces, accessible, menage, pickup, matin,
+-- apres_midi, late, early, arrivee_heure, depart_heure, hors_service_jusqu_au, brut }.
+-- Rapprochement : numero « 112 » ↔ local « Chambre 112 » du site (nom exact, comme
+-- chambreDuNom côté Dmbook). Les chambres absentes du passage sont retirées : la table
+-- reflète le PMS, pas un cumul (défaut de l'extension). Renvoie les numéros non rapprochés.
+CREATE OR REPLACE FUNCTION public.stayntouch_poser_etats(p_site uuid, p_etats jsonb, p_pms_le timestamptz)
+ RETURNS text[]
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+    v_orphelins text[];
+BEGIN
+    IF jsonb_typeof(p_etats) IS DISTINCT FROM 'array' THEN
+        RAISE EXCEPTION 'stayntouch_poser_etats : tableau JSON attendu';
+    END IF;
+
+    WITH entree AS (
+        SELECT e.* FROM jsonb_to_recordset(p_etats) AS e(
+            numero text, etat_acces text, accessible boolean, menage text, pickup boolean,
+            matin text, apres_midi text, late boolean, early boolean, arrivee_heure text,
+            depart_heure text, hors_service_jusqu_au date, brut jsonb)
+    ), chambres AS (
+        SELECT l.id AS local_id, substring(l.nom FROM '^Chambre ([0-9]{3,4})$') AS numero
+        FROM   public.locaux l
+        JOIN   public.niveaux n ON n.id = l.niveau_id
+        JOIN   public.batiments b ON b.id = n.batiment_id
+        WHERE  b.site_id = p_site AND l.nom ~ '^Chambre [0-9]{3,4}$'
+    )
+    SELECT array_agg(e.numero ORDER BY e.numero) INTO v_orphelins
+    FROM   entree e LEFT JOIN chambres c ON c.numero = e.numero
+    WHERE  c.local_id IS NULL;
+
+    DELETE FROM public.chambres_etat WHERE site_id = p_site;
+
+    INSERT INTO public.chambres_etat (local_id, site_id, numero_pms, etat_acces, accessible, menage, pickup,
+                                      matin, apres_midi, late, early, arrivee_heure, depart_heure,
+                                      hors_service_jusqu_au, brut, pms_le)
+    SELECT DISTINCT ON (c.local_id)
+           c.local_id, p_site, e.numero, e.etat_acces, e.accessible, e.menage, coalesce(e.pickup, false),
+           e.matin, e.apres_midi, coalesce(e.late, false), coalesce(e.early, false), e.arrivee_heure,
+           e.depart_heure, e.hors_service_jusqu_au, coalesce(e.brut, '{}'::jsonb), p_pms_le
+    FROM   jsonb_to_recordset(p_etats) AS e(
+               numero text, etat_acces text, accessible boolean, menage text, pickup boolean,
+               matin text, apres_midi text, late boolean, early boolean, arrivee_heure text,
+               depart_heure text, hors_service_jusqu_au date, brut jsonb)
+    JOIN   (SELECT l.id AS local_id, substring(l.nom FROM '^Chambre ([0-9]{3,4})$') AS numero
+            FROM   public.locaux l
+            JOIN   public.niveaux n ON n.id = l.niveau_id
+            JOIN   public.batiments b ON b.id = n.batiment_id
+            WHERE  b.site_id = p_site AND l.nom ~ '^Chambre [0-9]{3,4}$') c ON c.numero = e.numero
+    ORDER  BY c.local_id;
+
+    UPDATE public.stayntouch_connexions SET dernier_passage = now(), maj_le = now() WHERE site_id = p_site;
+
+    RETURN coalesce(v_orphelins, '{}');
+END;
+$function$;
+
+COMMENT ON FUNCTION public.stayntouch_poser_etats(uuid, jsonb, timestamptz) IS
+    'État des chambres (199) : remplace l''état des chambres d''un site par celui d''un passage StayNTouch ; renvoie les numéros PMS sans local « Chambre NNN ». Serveur seulement.';
+
+-- ─── 7. Droits d'exécution (leçon 198 : jamais PUBLIC ni anon) ──────────────
+
+REVOKE ALL ON FUNCTION public.stayntouch_peut_regler(uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.stayntouch_connexions_public() FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.stayntouch_nom_secret_valide(text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.stayntouch_secret_lire(text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.stayntouch_secret_ecrire(text, text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.stayntouch_verrou_prendre(uuid, integer) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.stayntouch_verrou_rendre(uuid) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.stayntouch_poser_etats(uuid, jsonb, timestamptz) FROM PUBLIC, anon, authenticated;
+
+GRANT EXECUTE ON FUNCTION public.stayntouch_peut_regler(uuid) TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.stayntouch_connexions_public() TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.stayntouch_nom_secret_valide(text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.stayntouch_secret_lire(text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.stayntouch_secret_ecrire(text, text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.stayntouch_verrou_prendre(uuid, integer) TO service_role;
+GRANT EXECUTE ON FUNCTION public.stayntouch_verrou_rendre(uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.stayntouch_poser_etats(uuid, jsonb, timestamptz) TO service_role;
+

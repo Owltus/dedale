@@ -7,6 +7,7 @@ import { DiFormDialog } from './di-form-dialog'
 import type { OngletLieuProps } from '@/features/localisations/fiche-lieu'
 import { useCurrentRole } from '@/hooks/use-current-role'
 import { useRealtimeRefresh } from '@/hooks/use-realtime-refresh'
+import { useEtatChambres } from '@/features/stayntouch/components/badge-chambre'
 import * as perm from '@/lib/permissions'
 import { ONGLET_ETAT_VIDE } from '@/components/common/detail-tabs-shell'
 import { EmptyState } from '@/components/common/empty-state'
@@ -37,6 +38,7 @@ export function LieuOngletDemandes({
     ),
   )
   useRealtimeRefresh('demandes_intervention', demandesQueries.all())
+  const etatsChambres = useEtatChambres(siteId)
   const { data: role } = useCurrentRole()
   const canCreate = perm.canCreateDemande(role)
   const [formOpen, setFormOpen] = useState(false)
@@ -67,7 +69,9 @@ export function LieuOngletDemandes({
         texteRecherche={(d) => [d.constat, d.lieu]}
         emptySearchDescription="Aucune demande ne correspond à ces critères."
         getKey={(d) => d.id}
-        renderItem={(d) => <DemandeRow demande={d} lieu={d.lieu} />}
+        renderItem={(d) => (
+          <DemandeRow demande={d} lieu={d.lieu} etatsChambres={etatsChambres} />
+        )}
       />
       {canCreate && (
         <DiFormDialog

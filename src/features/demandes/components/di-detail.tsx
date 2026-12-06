@@ -28,6 +28,10 @@ import { diTitre } from '../schemas'
 import { utilisateursQueries } from '@/features/utilisateurs/queries'
 import { nomAfficheTexte } from '@/features/equipements/format'
 import { LienLieu } from '@/features/localisations/components/lien-lieu'
+import {
+  BadgesChambres,
+  useEtatChambres,
+} from '@/features/stayntouch/components/badge-chambre'
 import { useCurrentRole } from '@/hooks/use-current-role'
 import { useAuth } from '@/auth'
 import { formatDate, formatDateLong } from '@/lib/date'
@@ -81,6 +85,10 @@ export function DiDetail({ demande, canResolve }: DiDetailProps) {
     users.find((u) => u.id === demande.created_by)?.nom_complet ?? null
   // DI venue de Dmbook : auteur tel qu'écrit dans Dmbook (D21) et numéro discret (D16).
   const { data: lienDmbook } = useQuery(demandesQueries.lienDmbook(demande.id))
+  // État StayNTouch des chambres (D5 : admin / manager / technicien), DI non clôturée seulement.
+  const etatsChambres = useEtatChambres(
+    demande.statut_di_id === STATUT_DI_CLOTURE ? null : demande.site_id,
+  )
   const enCharge = usePrendreEnCharge()
   const reopen = useReopenDemande()
   const del = useDeleteDemande()
@@ -207,7 +215,8 @@ export function DiDetail({ demande, canResolve }: DiDetailProps) {
                 value: localisations.map((l, i) => (
                   <Fragment key={l.local_id}>
                     {i > 0 && ', '}
-                    <LienLieu localId={l.local_id} texte={l.locaux.nom} />
+                    <LienLieu localId={l.local_id} texte={l.locaux.nom} />{' '}
+                    <BadgesChambres lieu={l.locaux.nom} etats={etatsChambres} />
                   </Fragment>
                 )),
               }

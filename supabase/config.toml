@@ -27,3 +27,11 @@ verify_jwt = false
 
 [functions.dmbook-connexion]
 verify_jwt = true
+
+# État des chambres StayNTouch (199) : synchro appelée par pg_cron avec sa clé ;
+# connexion réglée par une personne connectée.
+[functions.stayntouch-sync]
+verify_jwt = false
+
+[functions.stayntouch-connexion]
+verify_jwt = true

@@ -26,6 +26,7 @@ export type Database = {
           user_id: string | null
           via_client: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           after?: Json | null
@@ -61,6 +62,7 @@ export type Database = {
           site_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -140,6 +142,7 @@ export type Database = {
           valeur_secondaire: string | null
           valeur_tertiaire: string | null
         }
+        ComputedFields: never
         Insert: {
           copie_depuis_id?: string | null
           created_at?: string
@@ -239,6 +242,100 @@ export type Database = {
           },
         ]
       }
+      chambres_etat: {
+        Row: {
+          accessible: boolean | null
+          apres_midi: string
+          arrivee_heure: string | null
+          brut: NonNullable<Json>
+          depart_heure: string | null
+          early: boolean
+          etat_acces: string
+          hors_service_jusqu_au: string | null
+          late: boolean
+          local_id: string
+          matin: string
+          menage: string | null
+          numero_pms: string
+          pickup: boolean
+          pms_le: string
+          site_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          accessible?: boolean | null
+          apres_midi: string
+          arrivee_heure?: string | null
+          brut?: NonNullable<Json>
+          depart_heure?: string | null
+          early?: boolean
+          etat_acces: string
+          hors_service_jusqu_au?: string | null
+          late?: boolean
+          local_id: string
+          matin: string
+          menage?: string | null
+          numero_pms: string
+          pickup?: boolean
+          pms_le: string
+          site_id: string
+        }
+        Update: {
+          accessible?: boolean | null
+          apres_midi?: string
+          arrivee_heure?: string | null
+          brut?: NonNullable<Json>
+          depart_heure?: string | null
+          early?: boolean
+          etat_acces?: string
+          hors_service_jusqu_au?: string | null
+          late?: boolean
+          local_id?: string
+          matin?: string
+          menage?: string | null
+          numero_pms?: string
+          pickup?: boolean
+          pms_le?: string
+          site_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chambres_etat_local_id_fkey"
+            columns: ["local_id"]
+            isOneToOne: true
+            referencedRelation: "locaux"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chambres_etat_local_id_fkey"
+            columns: ["local_id"]
+            isOneToOne: true
+            referencedRelation: "v_locaux_chemin"
+            referencedColumns: ["local_id"]
+          },
+          {
+            foreignKeyName: "chambres_etat_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chambres_etat_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "v_equipements_complet"
+            referencedColumns: ["site_id"]
+          },
+          {
+            foreignKeyName: "chambres_etat_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "v_locaux_chemin"
+            referencedColumns: ["site_id"]
+          },
+        ]
+      }
       contrats: {
         Row: {
           commentaires: string | null
@@ -261,6 +358,7 @@ export type Database = {
           type_contrat_id: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           commentaires?: string | null
           contrat_parent_id?: string | null
@@ -355,6 +453,7 @@ export type Database = {
           created_at: string
           gamme_id: string
         }
+        ComputedFields: never
         Insert: {
           commentaire?: string | null
           contrat_id: string
@@ -398,6 +497,7 @@ export type Database = {
           statut_di_id: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           constat: string
           created_at?: string
@@ -475,6 +575,7 @@ export type Database = {
           di_id: string
           equipement_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           di_id: string
@@ -515,6 +616,7 @@ export type Database = {
           di_id: string
           local_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           di_id: string
@@ -567,6 +669,7 @@ export type Database = {
           site_id: string
           verrou_jusqu_a: string | null
         }
+        ComputedFields: never
         Insert: {
           base: string
           boite_code?: string | null
@@ -645,6 +748,7 @@ export type Database = {
           site_id: string | null
           tentatives: number
         }
+        ComputedFields: never
         Insert: {
           action: string
           cree_le?: string
@@ -705,6 +809,7 @@ export type Database = {
           numero: number | null
           synchro_le: string | null
         }
+        ComputedFields: never
         Insert: {
           auteur?: string | null
           dedale_empreinte?: string | null
@@ -747,6 +852,7 @@ export type Database = {
           parent_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -796,6 +902,7 @@ export type Database = {
           uploaded_at: string
           uploaded_by: string
         }
+        ComputedFields: never
         Insert: {
           chapitre_id?: string | null
           hash_sha256: string
@@ -874,6 +981,7 @@ export type Database = {
           created_at: string
           document_id: string
         }
+        ComputedFields: never
         Insert: {
           commentaire?: string | null
           contrat_id: string
@@ -910,6 +1018,7 @@ export type Database = {
           di_id: string
           document_id: string
         }
+        ComputedFields: never
         Insert: {
           commentaire?: string | null
           created_at?: string
@@ -946,6 +1055,7 @@ export type Database = {
           document_id: string
           equipement_id: string
         }
+        ComputedFields: never
         Insert: {
           commentaire?: string | null
           created_at?: string
@@ -990,6 +1100,7 @@ export type Database = {
           evenement_id: string
           tache_id: string | null
         }
+        ComputedFields: never
         Insert: {
           commentaire?: string | null
           created_at?: string
@@ -1035,6 +1146,7 @@ export type Database = {
           document_id: string
           gamme_id: string
         }
+        ComputedFields: never
         Insert: {
           commentaire?: string | null
           created_at?: string
@@ -1072,6 +1184,7 @@ export type Database = {
           tache_id: string | null
           travaux_id: string
         }
+        ComputedFields: never
         Insert: {
           commentaire?: string | null
           created_at?: string
@@ -1117,6 +1230,7 @@ export type Database = {
           document_id: string
           investissement_id: string
         }
+        ComputedFields: never
         Insert: {
           commentaire?: string | null
           created_at?: string
@@ -1153,6 +1267,7 @@ export type Database = {
           document_id: string
           local_id: string
         }
+        ComputedFields: never
         Insert: {
           commentaire?: string | null
           created_at?: string
@@ -1196,6 +1311,7 @@ export type Database = {
           document_id: string
           ordre_travail_id: string
         }
+        ComputedFields: never
         Insert: {
           commentaire?: string | null
           created_at?: string
@@ -1239,6 +1355,7 @@ export type Database = {
           document_id: string
           prestataire_id: string
         }
+        ComputedFields: never
         Insert: {
           commentaire?: string | null
           created_at?: string
@@ -1281,9 +1398,10 @@ export type Database = {
           local_id: string
           lot_deploiement: string | null
           miniature_id: string | null
-          specifications: Json
+          specifications: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           categorie_id: string
           code_inventaire?: string | null
@@ -1296,7 +1414,7 @@ export type Database = {
           local_id: string
           lot_deploiement?: string | null
           miniature_id?: string | null
-          specifications?: Json
+          specifications?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
@@ -1311,7 +1429,7 @@ export type Database = {
           local_id?: string
           lot_deploiement?: string | null
           miniature_id?: string | null
-          specifications?: Json
+          specifications?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: [
@@ -1377,6 +1495,7 @@ export type Database = {
           updated_at: string
           verrouille: boolean
         }
+        ComputedFields: never
         Insert: {
           cloture_by?: string | null
           compte_rendu?: string | null
@@ -1499,6 +1618,7 @@ export type Database = {
           statut: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           commentaire?: string | null
           created_at?: string
@@ -1578,6 +1698,7 @@ export type Database = {
           gamme_id: string
           modele_operation_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           gamme_id: string
@@ -1625,6 +1746,7 @@ export type Database = {
           site_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           categorie_id: string
           copie_depuis_id?: string | null
@@ -1742,6 +1864,7 @@ export type Database = {
           equipement_id: string
           gamme_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           equipement_id: string
@@ -1794,6 +1917,7 @@ export type Database = {
           updated_at: string
           verrouille: boolean
         }
+        ComputedFields: never
         Insert: {
           cloture_by?: string | null
           compte_rendu?: string | null
@@ -1925,6 +2049,7 @@ export type Database = {
           statut_capex_id: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           annee_budget?: number
           arrete_by?: string | null
@@ -2040,6 +2165,7 @@ export type Database = {
           motif: string | null
           statut_capex_id: number
         }
+        ComputedFields: never
         Insert: {
           annee_budget?: number | null
           created_at?: string
@@ -2094,6 +2220,7 @@ export type Database = {
           retenu: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           document_id?: string | null
@@ -2146,11 +2273,12 @@ export type Database = {
           miniature_id: string | null
           niveau_id: string
           nom: string
-          specifications: Json
+          specifications: NonNullable<Json>
           surface_m2: number | null
           type_local_id: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accessible_pmr?: boolean
           capacite_personnes?: number | null
@@ -2163,7 +2291,7 @@ export type Database = {
           miniature_id?: string | null
           niveau_id: string
           nom: string
-          specifications?: Json
+          specifications?: NonNullable<Json>
           surface_m2?: number | null
           type_local_id?: number | null
           updated_at?: string
@@ -2180,7 +2308,7 @@ export type Database = {
           miniature_id?: string | null
           niveau_id?: string
           nom?: string
-          specifications?: Json
+          specifications?: NonNullable<Json>
           surface_m2?: number | null
           type_local_id?: number | null
           updated_at?: string
@@ -2246,6 +2374,7 @@ export type Database = {
           site_id: string | null
           storage_path: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -2305,6 +2434,7 @@ export type Database = {
           site_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           constat_modele: string
           created_at?: string
@@ -2384,9 +2514,10 @@ export type Database = {
           miniature_id: string | null
           nom: string
           site_id: string | null
-          specifications: Json
+          specifications: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           categorie_id: string
           created_at?: string
@@ -2398,7 +2529,7 @@ export type Database = {
           miniature_id?: string | null
           nom: string
           site_id?: string | null
-          specifications?: Json
+          specifications?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
@@ -2412,7 +2543,7 @@ export type Database = {
           miniature_id?: string | null
           nom?: string
           site_id?: string | null
-          specifications?: Json
+          specifications?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: [
@@ -2479,6 +2610,7 @@ export type Database = {
           site_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           categorie_id: string
           created_at?: string
@@ -2560,6 +2692,7 @@ export type Database = {
           unite_id: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -2622,6 +2755,7 @@ export type Database = {
           ordre: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           batiment_id: string
           created_at?: string
@@ -2708,6 +2842,7 @@ export type Database = {
           statut: Database["public"]["Enums"]["observation_statut"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           commentaire_levee?: string | null
           created_at?: string
@@ -2831,6 +2966,7 @@ export type Database = {
           unite_id: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -2911,6 +3047,7 @@ export type Database = {
           updated_at: string
           valeur_mesuree: number | null
         }
+        ComputedFields: never
         Insert: {
           commentaires?: string | null
           created_at?: string
@@ -3031,6 +3168,7 @@ export type Database = {
           tolerance_jours: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           closed_by?: string | null
           commentaires?: string | null
@@ -3173,6 +3311,7 @@ export type Database = {
           libelle: string
           tolerance_jours: number
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           id: number
@@ -3210,6 +3349,7 @@ export type Database = {
           updated_at: string
           ville: string | null
         }
+        ComputedFields: never
         Insert: {
           adresse?: string | null
           code_postal?: string | null
@@ -3290,6 +3430,7 @@ export type Database = {
           prestataire_id: string
           site_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           prestataire_id: string
@@ -3337,6 +3478,7 @@ export type Database = {
           description: string | null
           id: number
         }
+        ComputedFields: never
         Insert: {
           code: string
           description?: string | null
@@ -3359,6 +3501,7 @@ export type Database = {
           severity: string
           threshold: number | null
         }
+        ComputedFields: never
         Insert: {
           details?: Json | null
           detected_at?: string
@@ -3389,6 +3532,7 @@ export type Database = {
           updated_at: string
           ville: string | null
         }
+        ComputedFields: never
         Insert: {
           adresse?: string | null
           code_postal?: string | null
@@ -3415,6 +3559,7 @@ export type Database = {
           id: number
           nom: string
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           id: number
@@ -3433,6 +3578,7 @@ export type Database = {
           id: number
           nom: string
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           id: number
@@ -3451,6 +3597,7 @@ export type Database = {
           id: number
           nom: string
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           id: number
@@ -3470,6 +3617,7 @@ export type Database = {
           id: number
           libelle: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           description?: string | null
@@ -3491,6 +3639,7 @@ export type Database = {
           id: number
           libelle: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           description?: string | null
@@ -3511,6 +3660,7 @@ export type Database = {
           id: number
           nom: string
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           id: number
@@ -3522,6 +3672,81 @@ export type Database = {
           nom?: string
         }
         Relationships: []
+      }
+      stayntouch_connexions: {
+        Row: {
+          base: string
+          compte_masque: string | null
+          dernier_passage: string | null
+          derniere_connexion: string | null
+          etat: string
+          hotel_uuid: string
+          maj_le: string
+          message: string | null
+          regle_le: string | null
+          regle_par: string | null
+          site_id: string
+          verrou_jusqu_a: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          base: string
+          compte_masque?: string | null
+          dernier_passage?: string | null
+          derniere_connexion?: string | null
+          etat?: string
+          hotel_uuid: string
+          maj_le?: string
+          message?: string | null
+          regle_le?: string | null
+          regle_par?: string | null
+          site_id: string
+          verrou_jusqu_a?: string | null
+        }
+        Update: {
+          base?: string
+          compte_masque?: string | null
+          dernier_passage?: string | null
+          derniere_connexion?: string | null
+          etat?: string
+          hotel_uuid?: string
+          maj_le?: string
+          message?: string | null
+          regle_le?: string | null
+          regle_par?: string | null
+          site_id?: string
+          verrou_jusqu_a?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stayntouch_connexions_regle_par_fkey"
+            columns: ["regle_par"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stayntouch_connexions_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: true
+            referencedRelation: "sites"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stayntouch_connexions_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: true
+            referencedRelation: "v_equipements_complet"
+            referencedColumns: ["site_id"]
+          },
+          {
+            foreignKeyName: "stayntouch_connexions_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: true
+            referencedRelation: "v_locaux_chemin"
+            referencedColumns: ["site_id"]
+          },
+        ]
       }
       travaux_taches: {
         Row: {
@@ -3538,6 +3763,7 @@ export type Database = {
           travaux_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           commentaire?: string | null
           created_at?: string
@@ -3617,6 +3843,7 @@ export type Database = {
           id: number
           libelle: string
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           id: number
@@ -3636,6 +3863,7 @@ export type Database = {
           id: number
           nom: string
         }
+        ComputedFields: never
         Insert: {
           description: string
           est_systeme?: boolean
@@ -3658,6 +3886,7 @@ export type Database = {
           libelle: string
           specifications: Json | null
         }
+        ComputedFields: never
         Insert: {
           actif?: boolean
           description?: string | null
@@ -3681,6 +3910,7 @@ export type Database = {
           libelle: string
           necessite_seuils: boolean
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           id: number
@@ -3704,6 +3934,7 @@ export type Database = {
           nom: string
           symbole: string
         }
+        ComputedFields: never
         Insert: {
           description?: string | null
           est_cumulatif?: boolean
@@ -3728,6 +3959,7 @@ export type Database = {
           site_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           site_id: string
@@ -3784,6 +4016,7 @@ export type Database = {
           telephone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           acces_ia?: boolean
           acces_ia_ecriture?: boolean
@@ -3840,6 +4073,7 @@ export type Database = {
           surface_m2: number | null
           volume_m3: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "batiments_site_id_fkey"
@@ -3893,6 +4127,7 @@ export type Database = {
           specifications: Json | null
           updated_at: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "equipements_categorie_id_fkey"
@@ -3944,6 +4179,7 @@ export type Database = {
           gamme_id: string | null
           site_id: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "ordres_travail_gamme_id_fkey"
@@ -3990,6 +4226,7 @@ export type Database = {
           type_local: string | null
           type_local_id: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "locaux_type_local_id_fkey"
@@ -4011,6 +4248,7 @@ export type Database = {
           site_id: string | null
           storage_path: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "miniatures_created_by_fkey"
@@ -4051,6 +4289,7 @@ export type Database = {
           surface_m2: number | null
           volume_m3: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "niveaux_batiment_id_fkey"
@@ -4093,6 +4332,7 @@ export type Database = {
           nb_mineures: number | null
           site_id: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "observations_site_id_fkey"
@@ -4127,6 +4367,7 @@ export type Database = {
           nom_gamme: string | null
           site_id: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "ordres_travail_gamme_id_fkey"
@@ -4170,6 +4411,7 @@ export type Database = {
           statut: Database["public"]["Enums"]["observation_statut"] | null
           type_ligne: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
@@ -4311,6 +4553,17 @@ export type Database = {
         }
         Returns: Json
       }
+      claude_creer_flotte: {
+        Args: {
+          p_appliquer?: boolean
+          p_categorie_parc_id: string
+          p_code?: string
+          p_modele_id: string
+          p_nom?: string
+          p_valeur_principale?: string
+        }
+        Returns: Json
+      }
       claude_creer_lieux: {
         Args: {
           p_appliquer?: boolean
@@ -4354,6 +4607,7 @@ export type Database = {
           p_code?: string
           p_gamme_ids?: string[]
           p_ignorer_doublons?: boolean
+          p_quantite?: number
           p_selection: Json
           p_valeurs?: Json
         }
@@ -4529,8 +4783,14 @@ export type Database = {
         }
         Returns: Json
       }
-      cleanup_storage_orphans: { Args: never; Returns: undefined }
-      client_ia_de_confiance: { Args: never; Returns: boolean }
+      cleanup_storage_orphans: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      client_ia_de_confiance: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       connecteur_ok: { Args: { p_acces_ia: boolean }; Returns: boolean }
       convertir_evenement_en_travaux: {
         Args: { p_evenement_id: string }
@@ -4603,8 +4863,11 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      current_role: { Args: never; Returns: string }
-      deactivate_inactive_users: { Args: never; Returns: undefined }
+      current_role: { Args: Record<PropertyKey, never>; Returns: string }
+      deactivate_inactive_users: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       demandes_du_site: {
         Args: {
           p_decalage?: number
@@ -4640,6 +4903,7 @@ export type Database = {
           p_gamme_ids?: string[]
           p_ignorer_doublons?: boolean
           p_local_ids: string[]
+          p_quantite?: number
           p_valeurs?: Json
         }
         Returns: Json
@@ -4648,7 +4912,10 @@ export type Database = {
         Args: { p_id: string }
         Returns: undefined
       }
-      detect_security_anomalies: { Args: never; Returns: undefined }
+      detect_security_anomalies: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       di_code_confirmation: {
         Args: {
           p_demande: Json
@@ -4720,7 +4987,7 @@ export type Database = {
         Returns: number
       }
       dmbook_connexions_public: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           adresse: string
           boite_code: string
@@ -4785,7 +5052,7 @@ export type Database = {
       dmbook_secret_lire: { Args: { p_nom: string }; Returns: string }
       dmbook_site_lie: { Args: { p_site: string }; Returns: boolean }
       dmbook_supprimer_di: { Args: { p_dmbook_id: string }; Returns: undefined }
-      dmbook_tic: { Args: never; Returns: number }
+      dmbook_tic: { Args: Record<PropertyKey, never>; Returns: number }
       dmbook_verrou_prendre: {
         Args: { p_secondes: number; p_site: string }
         Returns: boolean
@@ -4895,7 +5162,10 @@ export type Database = {
           isSetofReturn: true
         }
       }
-      exiger_ecriture_claude: { Args: never; Returns: undefined }
+      exiger_ecriture_claude: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       fiche_cfg: { Args: { p_type: string }; Returns: Json }
       fiche_code_confirmation: {
         Args: { p_demande: Json; p_geste: string; p_id: string; p_type: string }
@@ -4935,7 +5205,10 @@ export type Database = {
         Returns: string
       }
       fiche_local: { Args: { p_local_id: string }; Returns: Json }
-      fiche_refuser_demandeur: { Args: never; Returns: undefined }
+      fiche_refuser_demandeur: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       fiche_statut_tache_texte: { Args: { p_statut: string }; Returns: string }
       fiche_taches_nouvelles: {
         Args: { p_json: Json; p_site: string }
@@ -4988,8 +5261,11 @@ export type Database = {
           isSetofReturn: true
         }
       }
-      garde_connecteur: { Args: never; Returns: undefined }
-      generate_identifiant_equipement: { Args: never; Returns: string }
+      garde_connecteur: { Args: Record<PropertyKey, never>; Returns: undefined }
+      generate_identifiant_equipement: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       generate_next_ot_for_gamme: {
         Args: {
           p_created_by: string
@@ -5035,7 +5311,7 @@ export type Database = {
         }[]
       }
       get_my_sites: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           adresse: string | null
           code_postal: string | null
@@ -5097,7 +5373,7 @@ export type Database = {
         Args: { p_equipement_id: string }
         Returns: string
       }
-      mes_site_ids: { Args: never; Returns: string[] }
+      mes_site_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
       miniature_scope_ok: {
         Args: { p_miniature_id: string; p_target_site_id: string }
         Returns: boolean
@@ -5240,7 +5516,10 @@ export type Database = {
         Args: { p_gamme_id: string }
         Returns: undefined
       }
-      refuser_connecteur_historique: { Args: never; Returns: undefined }
+      refuser_connecteur_historique: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       reouvrir_ot: {
         Args: { p_motif: string; p_ot_id: string }
         Returns: {
@@ -5294,6 +5573,40 @@ export type Database = {
       }
       shares_site_with: { Args: { target_user_id: string }; Returns: boolean }
       snapshot_ot_from_gamme: { Args: { p_ot_id: string }; Returns: undefined }
+      stayntouch_connexions_public: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          compte_masque: string
+          dernier_passage: string
+          derniere_connexion: string
+          etat: string
+          identifiants_enregistres: boolean
+          message: string
+          regle_le: string
+          regle_par_nom: string
+          site_id: string
+          site_nom: string
+        }[]
+      }
+      stayntouch_nom_secret_valide: {
+        Args: { p_nom: string }
+        Returns: boolean
+      }
+      stayntouch_peut_regler: { Args: { p_site: string }; Returns: boolean }
+      stayntouch_poser_etats: {
+        Args: { p_etats: Json; p_pms_le: string; p_site: string }
+        Returns: string[]
+      }
+      stayntouch_secret_ecrire: {
+        Args: { p_nom: string; p_valeur: string }
+        Returns: undefined
+      }
+      stayntouch_secret_lire: { Args: { p_nom: string }; Returns: string }
+      stayntouch_verrou_prendre: {
+        Args: { p_secondes: number; p_site: string }
+        Returns: boolean
+      }
+      stayntouch_verrou_rendre: { Args: { p_site: string }; Returns: undefined }
       storage_objet_modifiable: { Args: { p_name: string }; Returns: boolean }
       storage_objet_rattache: { Args: { p_name: string }; Returns: boolean }
       supprimer_blob_orphelin: { Args: { p_path: string }; Returns: boolean }
@@ -5348,7 +5661,7 @@ export type Database = {
         }
         Returns: number
       }
-      via_connecteur: { Args: never; Returns: boolean }
+      via_connecteur: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       categorie_scope: "equipement" | "gamme" | "mixte" | "operation" | "parc"

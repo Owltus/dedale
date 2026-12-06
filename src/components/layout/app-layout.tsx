@@ -16,6 +16,7 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { useMediaQuery } from '@/hooks/use-media-query'
 import { useDocumentTitle } from '@/hooks/use-document-title'
 import { BandeauDmbook } from '@/features/dmbook/components/bandeau-dmbook'
+import { BandeauStayntouch } from '@/features/stayntouch/components/bandeau-stayntouch'
 
 /**
  * Déplace le focus sur le contenu à chaque changement de route réel (a11y SPA :
@@ -145,6 +146,8 @@ function DefaultLayout() {
         <MobileHeader />
         {/* Synchro Dmbook : code e-mail attendu ou connexion perdue (D7, D15). */}
         <BandeauDmbook />
+        {/* État des chambres StayNTouch : lecture arrêtée (199). */}
+        <BandeauStayntouch />
         <Outlet />
       </SidebarInset>
     </SidebarProvider>

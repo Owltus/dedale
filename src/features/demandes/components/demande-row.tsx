@@ -8,6 +8,8 @@ import {
   statutTone,
 } from '../etat'
 import { TitreLieu } from './titre-lieu'
+import { BadgesChambres } from '@/features/stayntouch/components/badge-chambre'
+import type { EtatChambre } from '@/features/stayntouch/queries'
 import { formatDateAvecSemaineIso } from '@/lib/date'
 import { segAlias } from '@/lib/slug'
 import { ListRow } from '@/components/common/list-row'
@@ -34,11 +36,14 @@ export function DemandeRow({
   demande: d,
   lieu,
   menuActions,
+  etatsChambres,
 }: {
   demande: DemandeRowData
   /** Lieu(x) de la demande en texte, `null` si aucun. */
   lieu: string | null
   menuActions?: RowAction[]
+  /** État StayNTouch des chambres du site (`useEtatChambres`) : badge sur les DI non clôturées. */
+  etatsChambres?: Map<string, EtatChambre>
 }) {
   const navigate = useNavigate()
   // Clôturée → date de clôture ; Ouverte ou En cours → date d'ouverture (le
@@ -61,7 +66,14 @@ export function DemandeRow({
       tone={statutTone(d.statut_di_id)}
       media={<RowMediaIcon icon={ClipboardList} />}
       // Ligne 1 : le lieu ; ligne 2 : le constat (ni auteur ni origine, choix PO).
-      title={<TitreLieu lieu={lieu} chargement={false} />}
+      title={
+        <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+          <TitreLieu lieu={lieu} chargement={false} />
+          {d.statut_di_id !== STATUT_DI_CLOTURE && (
+            <BadgesChambres lieu={lieu} etats={etatsChambres} />
+          )}
+        </span>
+      }
       titleLabel={`${lieu ?? LIEU_NON_PRECISE} — ${diTitre(d.constat)}`}
       subtitle={diTitre(d.constat)}
       onClick={() =>

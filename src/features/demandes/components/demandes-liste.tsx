@@ -22,6 +22,8 @@ import { EmptyState } from '@/components/common/empty-state'
 import { ListPageBody } from '@/components/common/list-page-body'
 import { PAGE_META } from '@/features/demandes/page-meta'
 import { BoutonDmbook } from '@/features/dmbook/components/bouton-dmbook'
+import { BoutonStayntouch } from '@/features/stayntouch/components/bouton-stayntouch'
+import { useEtatChambres } from '@/features/stayntouch/components/badge-chambre'
 import { useSiteContext } from '@/features/sites/site-context'
 import { ErrorState } from '@/components/common/error-state'
 import { VirtualList } from '@/components/common/virtual-list'
@@ -51,6 +53,8 @@ export function DemandesListe({
   // Liste LIVE : tout INSERT/UPDATE/DELETE sur demandes_intervention (n'importe
   // quelle fenêtre, n'importe quel utilisateur du site) rafraîchit la liste sans F5.
   useRealtimeRefresh('demandes_intervention', demandesQueries.all())
+  // État StayNTouch des chambres (D5 : admin / manager / technicien), une requête pour le site.
+  const etatsChambres = useEtatChambres(siteId)
 
   const [formOpen, setFormOpen] = useState(false)
   const [recherche, setRecherche] = useState('')
@@ -96,6 +100,13 @@ export function DemandesListe({
               {/* Connexion Dmbook du site : admin / manager / technicien (D19). */}
               {canResolve && (
                 <BoutonDmbook
+                  siteId={siteId}
+                  siteNom={activeSite?.nom ?? 'ce site'}
+                />
+              )}
+              {/* Connexion StayNTouch (état des chambres) : mêmes rôles (199). */}
+              {canResolve && (
+                <BoutonStayntouch
                   siteId={siteId}
                   siteNom={activeSite?.nom ?? 'ce site'}
                 />
@@ -158,6 +169,7 @@ export function DemandesListe({
                   demande={d}
                   lieu={lieux.get(d.id) ?? null}
                   menuActions={rowActions.length ? rowActions : undefined}
+                  etatsChambres={etatsChambres}
                 />
               )
             }}

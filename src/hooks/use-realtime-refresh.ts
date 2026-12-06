@@ -10,12 +10,13 @@ import { supabase } from '@/lib/supabase'
 
 /**
  * Tables PUBLIÉES en temps réel par la base (publication `supabase_realtime`,
- * relevée en production le 24/11/2026). Écouter une autre table ne reçoit
+ * relevée en production le 24/11/2026 ; `chambres_etat` ajoutée par la 199). Écouter une autre table ne reçoit
  * jamais rien : le typage l'interdit. Pour en ajouter une, la publier d'abord
  * par migration (`ALTER PUBLICATION supabase_realtime ADD TABLE …`).
  */
 export type TablePubliee =
   | 'categories'
+  | 'chambres_etat'
   | 'demandes_intervention'
   | 'evenements'
   | 'interventions_travaux'
