@@ -6,6 +6,10 @@ import {
   statutPlanningOt,
 } from '@/features/ordres-travail/statut-affichage'
 import { formatDateAvecSemaineIso } from '@/lib/date'
+import {
+  EPAISSEUR_ICONE_MEDIA,
+  tailleIconeMedia,
+} from '@/components/common/row-media-icon'
 import { ListRow } from '@/components/common/list-row'
 import { StatutColonne } from '@/components/common/statut-colonne'
 import { StatusBadge } from '@/components/common/status-badge'
@@ -201,7 +205,11 @@ export function OtCard({
         <MiniatureThumb
           url={urlOf(ot.miniature_id)}
           fallback={
-            <ClipboardList className={compact ? 'size-6' : 'size-10'} />
+            // Taille commune des icônes de vignette, selon la densité de la ligne.
+            <ClipboardList
+              className={tailleIconeMedia(compact ? 'sm' : undefined)}
+              strokeWidth={EPAISSEUR_ICONE_MEDIA}
+            />
           }
           alt=""
           onError={refreshMiniatures}

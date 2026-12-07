@@ -113,7 +113,7 @@ export function AlerteDocumentsManquants({
                   key={ot.id}
                   size="sm"
                   tone="destructive"
-                  media={<RowMediaIcon icon={FileWarning} />}
+                  media={<RowMediaIcon icon={FileWarning} size="sm" />}
                   title={ot.nom_gamme}
                   subtitle={sous}
                   onClick={() => {
