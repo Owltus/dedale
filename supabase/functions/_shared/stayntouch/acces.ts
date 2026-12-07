@@ -110,7 +110,11 @@ export function accesChambre(c: ChambreBrute, o: Options): Acces {
   const arriveeAttendue = a('due in') || a('arrival') || (!occupee && c.reservation_status === 'RESERVED')
   const recouche = vrai(c.is_stayover) || a('stayover') ||
     (occupee && !!c.arrival_date && !!c.departure_date && c.arrival_date < o.jour && c.departure_date > o.jour)
-  const dayUse = !!c.arrival_date && c.arrival_date === o.jour && c.departure_date === o.jour
+  // « Due out / Arrival » : DEUX réservations (le client qui part, le suivant qui arrive).
+  // Dates et heures du brut ne disent alors pas à qui elles sont : pas de day-use déduit,
+  // pas de late / early tiré des heures (vu en prod le 07/12/2026 : 8 chambres prises à tort en day-use).
+  const deuxResas = (a('due out') || a('departed')) && (a('arrival') || a('due in'))
+  const dayUse = !deuxResas && !!c.arrival_date && c.arrival_date === o.jour && c.departure_date === o.jour
   const nePasDeranger = !!o.onHoldEstNePasDeranger && c.is_on_hold === true
   const menage = (c.hk_status && MENAGE[c.hk_status.value]) ?? null
 
@@ -132,8 +136,8 @@ export function accesChambre(c: ChambreBrute, o: Options): Acces {
 
   const depart = minutes(c.departure_time)
   const arrivee = minutes(c.arrival_time)
-  const late = vrai(c.is_late_checkout) || (depart !== null && depart > BASCULE_MIDI)
-  const early = arrivee !== null && arrivee < BASCULE_MIDI
+  const late = vrai(c.is_late_checkout) || (!deuxResas && depart !== null && depart > BASCULE_MIDI)
+  const early = !deuxResas && arrivee !== null && arrivee < BASCULE_MIDI
   const ensuite: Mot = arriveeAttendue ? 'INC' : 'DISPO'
 
   // La première règle vraie l'emporte (tableau de l'étape 2).

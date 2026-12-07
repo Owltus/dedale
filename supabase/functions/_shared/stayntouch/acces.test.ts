@@ -63,7 +63,7 @@ Deno.test('départ attendu, client encore là, sans arrivée → IN / DISPO, non
   assertEquals([r.etat, r.accessible, texteBadge(r)], ['depart_attendu', false, 'IN / DISPO'])
 })
 
-Deno.test('départ attendu puis arrivée → IN / INC ; LATE si départ tardif ; EARLY si arrivée avant midi', () => {
+Deno.test('départ attendu puis arrivée → IN / INC ; LATE si départ tardif ; heures ambiguës, pas d’EARLY déduit', () => {
   const r = acces({
     is_occupied: 'true',
     room_reservation_status: 'Due Out / Due In',
@@ -77,7 +77,8 @@ Deno.test('départ attendu puis arrivée → IN / INC ; LATE si départ tardif ;
     departure_date: JOUR,
     arrival_time: '10:30 am',
   })
-  assertEquals(texteBadge(r2), 'IN / EARLY INC')
+  // Deux réservations : l'heure du brut n'est pas forcément celle de l'arrivée (vu en prod 07/12/2026).
+  assertEquals(texteBadge(r2), 'IN / INC')
 })
 
 Deno.test('départ fait → accessible : OUT / DISPO, ou OUT / INC si une arrivée suit (à faire vite)', () => {
@@ -141,4 +142,22 @@ Deno.test('minutes : formats 24 h et 12 h, illisible → null', () => {
   assertEquals(minutes('12:00 pm'), 720)
   assertEquals(minutes('25:00'), null)
   assertEquals(minutes(null), null)
+})
+
+Deno.test('« Due out / Arrival » (départ puis arrivée le même jour) → IN / INC, pas DAY-USE', () => {
+  const r = accesChambre({
+    room_no: '113',
+    room_reservation_status: 'Due out / Arrival',
+    is_occupied: 'true',
+    is_stayover: false,
+    reservation_status: 'RESERVED',
+    arrival_date: '2026-12-07',
+    arrival_time: '02:00 pm',
+    departure_date: '2026-12-07',
+    departure_time: '02:00 pm',
+    is_late_checkout: 'false',
+    hk_status: { value: 'DIRTY' },
+    service_status: { value: 'IN_SERVICE', end_date: null },
+  }, { jour: '2026-12-07' })
+  assertEquals([r.etat, r.accessible, r.matin, r.apresMidi, r.late], ['depart_attendu', false, 'IN', 'INC', false])
 })
