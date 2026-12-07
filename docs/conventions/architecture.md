@@ -35,6 +35,12 @@ src/
 Une brique qui ne sert qu'un domaine vit dans ce domaine, même si plusieurs
 fiches l'emploient (`DocumentsTab` → `features/documents/components`). Un hook
 qui n'a qu'un consommateur vit à côté de lui (`use-gammes-drill` → `features/gammes`).
+Même règle pour les **images** : une image propre à une feature (logo d'une
+plateforme reliée…) vit dans `features/<x>/assets/`, en WebP réduit à la taille
+d'affichage (×2 pour les écrans denses), et s'**importe** (`import logo from
+'../assets/logo-x.webp'`) : Vite lui donne une empreinte, donc un cache long sans
+risque. `public/` ne garde que ce qui doit garder une adresse fixe (favicon,
+`logo.svg`, icône d'écran d'accueil).
 
 ## Règles de dépendances (réalistes, mesurées le 24/11/2026)
 

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { BedDouble } from 'lucide-react'
+// Logo de la plateforme : image importée (Vite l'empreinte et la met en cache),
+// rangée dans la feature qui l'utilise ; original fourni par le PO, réduit à 96 px.
+import logoStayNTouch from '../assets/logo-stayntouch.webp'
 import { TooltipIconButton } from '@/components/common/tooltip-icon-button'
 import { stayntouchQueries } from '../queries'
 import { ConnexionStayntouchDialog } from './connexion-stayntouch-dialog'
@@ -23,13 +25,17 @@ export function BoutonStayntouch({ siteId, siteNom }: BoutonStayntouchProps) {
   return (
     <>
       <TooltipIconButton
-        icon={<BedDouble />}
+        icon={
+          <img src={logoStayNTouch} alt="" className="size-full object-cover" />
+        }
         label={
           relie
             ? `StayNTouch : état des chambres de ${siteNom} à jour`
             : 'Connexion StayNTouch (état des chambres)'
         }
         variant="outline"
+        // Le logo (carré) remplit tout le bouton, comme une tuile d'application.
+        className="overflow-hidden p-0 hover:opacity-85"
         onClick={() => setOuvert(true)}
       />
       <ConnexionStayntouchDialog

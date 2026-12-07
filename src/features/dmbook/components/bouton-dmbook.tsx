@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeftRight } from 'lucide-react'
+// Logo de la plateforme : image importée (Vite l'empreinte et la met en cache),
+// rangée dans la feature qui l'utilise ; original fourni par le PO, réduit à 96 px.
+import logoDmbook from '../assets/logo-dmbook.webp'
 import { TooltipIconButton } from '@/components/common/tooltip-icon-button'
 import { dmbookQueries } from '../queries'
 import { ConnexionDmbookDialog } from './connexion-dmbook-dialog'
@@ -23,9 +25,13 @@ export function BoutonDmbook({ siteId, siteNom }: BoutonDmbookProps) {
   return (
     <>
       <TooltipIconButton
-        icon={<ArrowLeftRight />}
+        icon={
+          <img src={logoDmbook} alt="" className="size-full object-cover" />
+        }
         label={relie ? `Dmbook : ${siteNom} est connecté` : 'Connexion Dmbook'}
         variant="outline"
+        // Le logo (carré) remplit tout le bouton, comme une tuile d'application.
+        className="overflow-hidden p-0 hover:opacity-85"
         onClick={() => setOuvert(true)}
       />
       <ConnexionDmbookDialog
