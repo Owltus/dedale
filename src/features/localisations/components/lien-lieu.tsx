@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { cn } from '@/lib/utils'
 import { lienLocalisations } from '../lien-lieu'
 import { useLienLieu } from '../use-lien-lieu'
 
@@ -15,18 +16,29 @@ import { useLienLieu } from '../use-lien-lieu'
 export function LienLieu({
   localId,
   texte,
+  className,
 }: {
   /** Lieu à ouvrir ; `null` → repli texte direct. */
   localId: string | null
   /** Texte de repli (nom figé du lieu, connu de l'appelant). */
   texte?: string | null
+  /** Mise en forme ajoutée par l'appelant (ex. chambre en pickup, en orange). */
+  className?: string
 }) {
   const { segs, lieu } = useLienLieu(localId)
-  if (!segs || !lieu) return <>{texte ?? '—'}</>
+  if (!segs || !lieu)
+    return className ? (
+      <span className={className}>{texte ?? '—'}</span>
+    ) : (
+      <>{texte ?? '—'}</>
+    )
   return (
     <Link
       {...lienLocalisations(segs)}
-      className="text-primary underline-offset-4 hover:underline"
+      className={cn(
+        'text-primary underline-offset-4 hover:underline',
+        className,
+      )}
     >
       {lieu.chemin_court ?? lieu.nom}
     </Link>

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { DocumentIndicator } from '@/features/documents/components/document-indicator'
 import type { DocumentMeta } from '@/features/documents/format'
@@ -39,6 +40,7 @@ export function FicheRow({
   icon,
   tone,
   titre,
+  media,
   sousTitre,
   statutLabel,
   date,
@@ -49,7 +51,9 @@ export function FicheRow({
   icon: LucideIcon
   tone: StatusTone
   titre: string
-  sousTitre: string
+  /** Vignette à la place de l'icône grise (ex. couleurs de la chambre, StayNTouch). */
+  media?: ReactNode
+  sousTitre: ReactNode
   statutLabel: string
   /** Date qui SUIT le statut affiché (terminé → date de fin). ISO. */
   date: string
@@ -64,7 +68,7 @@ export function FicheRow({
   return (
     <ListRow
       tone={tone}
-      media={<RowMediaIcon icon={icon} />}
+      media={media ?? <RowMediaIcon icon={icon} />}
       title={titre}
       subtitle={sousTitre}
       onClick={onClick}

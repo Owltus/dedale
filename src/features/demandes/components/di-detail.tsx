@@ -30,6 +30,8 @@ import { nomAfficheTexte } from '@/features/equipements/format'
 import { LienLieu } from '@/features/localisations/components/lien-lieu'
 import {
   BadgesChambres,
+  CLASSE_PICKUP,
+  enPickup,
   useEtatChambres,
 } from '@/features/stayntouch/components/badge-chambre'
 import { useCurrentRole } from '@/hooks/use-current-role'
@@ -215,7 +217,15 @@ export function DiDetail({ demande, canResolve }: DiDetailProps) {
                 value: localisations.map((l, i) => (
                   <Fragment key={l.local_id}>
                     {i > 0 && ', '}
-                    <LienLieu localId={l.local_id} texte={l.locaux.nom} />{' '}
+                    <LienLieu
+                      localId={l.local_id}
+                      texte={l.locaux.nom}
+                      className={
+                        enPickup(l.locaux.nom, etatsChambres)
+                          ? CLASSE_PICKUP
+                          : undefined
+                      }
+                    />{' '}
                     <BadgesChambres lieu={l.locaux.nom} etats={etatsChambres} />
                   </Fragment>
                 )),

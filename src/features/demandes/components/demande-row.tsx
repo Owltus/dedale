@@ -8,12 +8,14 @@ import {
   statutTone,
 } from '../etat'
 import { TitreLieu } from './titre-lieu'
-import { BadgesChambres } from '@/features/stayntouch/components/badge-chambre'
+import {
+  LieuChambres,
+  MediaChambre,
+} from '@/features/stayntouch/components/badge-chambre'
 import type { EtatChambre } from '@/features/stayntouch/queries'
 import { formatDateAvecSemaineIso } from '@/lib/date'
 import { segAlias } from '@/lib/slug'
 import { ListRow } from '@/components/common/list-row'
-import { RowMediaIcon } from '@/components/common/row-media-icon'
 import { StatutColonne } from '@/components/common/statut-colonne'
 import type { RowAction } from '@/components/common/row-actions'
 
@@ -64,13 +66,23 @@ export function DemandeRow({
   return (
     <ListRow
       tone={statutTone(d.statut_di_id)}
-      media={<RowMediaIcon icon={ClipboardList} />}
+      // Vignette aux couleurs de la chambre (matin / après-midi), DI non clôturée.
+      media={
+        <MediaChambre
+          lieu={lieu}
+          etats={
+            d.statut_di_id === STATUT_DI_CLOTURE ? undefined : etatsChambres
+          }
+          icon={ClipboardList}
+        />
+      }
       // Ligne 1 : le lieu ; ligne 2 : le constat (ni auteur ni origine, choix PO).
       title={
         <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-          <TitreLieu lieu={lieu} chargement={false} />
-          {d.statut_di_id !== STATUT_DI_CLOTURE && (
-            <BadgesChambres lieu={lieu} etats={etatsChambres} />
+          {lieu && d.statut_di_id !== STATUT_DI_CLOTURE ? (
+            <LieuChambres lieu={lieu} etats={etatsChambres} />
+          ) : (
+            <TitreLieu lieu={lieu} chargement={false} />
           )}
         </span>
       }

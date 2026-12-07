@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
@@ -53,6 +54,8 @@ interface TacheRowProps {
    * compte dans le libellé, mini-liste sous la ligne (aperçu + glisser hors
    * de la tâche), et zone de dépôt pour en rattacher un nouveau.
    */
+  /** Sous le libellé, fourni par l'appelant (ex. chambre et son état StayNTouch). */
+  sousLibelle?: ReactNode
   documents: {
     liaison: LiaisonAvecTache
     parentColumn: string
@@ -80,6 +83,7 @@ export function TacheRow({
   onChangeDate,
   datePending,
   sortable = false,
+  sousLibelle,
   documents,
 }: TacheRowProps) {
   const statut = tache.statut as StatutZone
@@ -141,6 +145,7 @@ export function TacheRow({
             (la mini-liste juste en dessous suffit à le montrer). */}
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{tache.libelle}</p>
+          {sousLibelle}
         </div>
 
         {/* Bloc droit, dans l'ordre demandé : actions (Modifier/Supprimer,

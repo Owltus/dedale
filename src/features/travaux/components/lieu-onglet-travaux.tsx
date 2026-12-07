@@ -6,10 +6,9 @@ import { travauxQueries, statutsTravauxQueries } from '../queries'
 import { statutTravauxTone } from '../etat'
 import { dateAffichee } from '../format'
 import { TravauxFormDialog } from './travaux-form-dialog'
-import {
-  FicheRow,
-  lieuPrincipalTexte,
-} from '@/features/taches/components/fiche-row'
+import { MediaTravaux, sousTitreTravaux } from './lieu-travaux'
+import { useEtatChambres } from '@/features/stayntouch/components/badge-chambre'
+import { FicheRow } from '@/features/taches/components/fiche-row'
 import type { OngletLieuProps } from '@/features/localisations/fiche-lieu'
 import { useCurrentRole } from '@/hooks/use-current-role'
 import { useRealtimeRefresh } from '@/hooks/use-realtime-refresh'
@@ -45,6 +44,7 @@ export function LieuOngletTravaux({ localId, siteId, total }: OngletLieuProps) {
   )
   useRealtimeRefresh('interventions_travaux', travauxQueries.all())
   const { data: statuts = [] } = useQuery(statutsTravauxQueries.list())
+  const etatsChambres = useEtatChambres(siteId)
   const statutNom = new Map(statuts.map((s) => [s.id, s.nom]))
   const { data: role } = useCurrentRole()
   const canManage = perm.canManageMetier(role)
@@ -81,7 +81,6 @@ export function LieuOngletTravaux({ localId, siteId, total }: OngletLieuProps) {
         emptySearchDescription="Aucun travaux ne correspond à ces critères."
         getKey={(t) => t.id}
         renderItem={(t) => {
-          const lieuTexte = lieuPrincipalTexte(t)
           const texteHabituel = t.description?.trim()
             ? t.description
             : `Créé le ${formatDate(t.date_demande)}`
@@ -90,9 +89,8 @@ export function LieuOngletTravaux({ localId, siteId, total }: OngletLieuProps) {
               icon={HardHat}
               tone={statutTravauxTone(t.statut_travaux_id)}
               titre={t.titre}
-              sousTitre={
-                lieuTexte ? `${lieuTexte} · ${texteHabituel}` : texteHabituel
-              }
+              media={<MediaTravaux travaux={t} etats={etatsChambres} />}
+              sousTitre={sousTitreTravaux(t, texteHabituel, etatsChambres)}
               statutLabel={statusLabelById(t.statut_travaux_id, statutNom)}
               date={dateAffichee(t)}
               documents={[]}

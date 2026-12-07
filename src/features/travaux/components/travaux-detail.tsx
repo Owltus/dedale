@@ -30,6 +30,13 @@ import { ClotureTravauxDialog } from './cloture-travaux-dialog'
 import { TacheDialog } from '@/features/taches/components/tache-dialog'
 import { LienLieu } from '@/features/localisations/components/lien-lieu'
 import {
+  BadgesChambres,
+  CLASSE_PICKUP,
+  enPickup,
+  useEtatChambres,
+} from '@/features/stayntouch/components/badge-chambre'
+import { ChambreEtat } from '@/features/stayntouch/components/chambre-etat'
+import {
   TacheRow,
   type TacheItem,
 } from '@/features/taches/components/tache-row'
@@ -87,6 +94,10 @@ export function TravauxDetail({
   const navigate = useNavigate()
   const qc = useQueryClient()
   const { session } = useAuth()
+  // État StayNTouch de la chambre du lieu principal, travaux non terminé seulement.
+  const etatsChambres = useEtatChambres(
+    travaux.statut_travaux_id === STATUT_TERMINE ? null : siteId,
+  )
   // 094 : le statut de la fiche peut désormais changer SANS mutation directe
   // sur `interventions_travaux` — le trigger `gestion_statut_travaux` le
   // recalcule depuis les tâches. Sans ce live refresh, la fiche affichée
@@ -367,6 +378,15 @@ export function TravauxDetail({
                   <LienLieu
                     localId={travaux.locaux.id}
                     texte={travaux.locaux.nom}
+                    className={
+                      enPickup(travaux.locaux.nom, etatsChambres)
+                        ? CLASSE_PICKUP
+                        : undefined
+                    }
+                  />{' '}
+                  <BadgesChambres
+                    lieu={travaux.locaux.nom}
+                    etats={etatsChambres}
                   />
                   {' · '}
                 </>
@@ -535,6 +555,13 @@ export function TravauxDetail({
                           onChangeDate={(next) => changeDateTache(t.id, next)}
                           datePending={changeTacheDate.isPending}
                           sortable={!tachesReadOnly && taches.length > 1}
+                          // État StayNTouch, seulement si la tâche porte sur une chambre.
+                          sousLibelle={
+                            <ChambreEtat
+                              nom={t.locaux?.nom}
+                              etats={etatsChambres}
+                            />
+                          }
                           documents={{
                             liaison: 'documents_interventions_travaux',
                             parentColumn: 'travaux_id',

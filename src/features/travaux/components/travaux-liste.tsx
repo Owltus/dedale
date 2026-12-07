@@ -36,10 +36,9 @@ import type { DocumentMeta } from '@/features/documents/format'
 import { ConfirmDeleteDialog } from '@/components/common/confirm-delete-dialog'
 import { Button } from '@/components/ui/button'
 import { statusLabelById } from '@/components/common/status-badge'
-import {
-  FicheRow,
-  lieuPrincipalTexte,
-} from '@/features/taches/components/fiche-row'
+import { MediaTravaux, sousTitreTravaux } from './lieu-travaux'
+import { useEtatChambres } from '@/features/stayntouch/components/badge-chambre'
+import { FicheRow } from '@/features/taches/components/fiche-row'
 import type { Database } from '@/lib/database.types'
 import { normaliserRecherche } from '@/lib/recherche'
 
@@ -70,6 +69,8 @@ export function TravauxListe({
 }) {
   const navigate = useNavigate()
   const query = useQuery(travauxQueries.list(siteId))
+  // État StayNTouch des chambres (admin / manager / technicien).
+  const etatsChambres = useEtatChambres(siteId)
   // Liste en LIVE (nouveau chantier/travaux visible sans F5).
   useRealtimeRefresh('interventions_travaux', travauxQueries.all())
   const { data: statuts = [] } = useQuery(statutsTravauxQueries.list())
@@ -223,7 +224,6 @@ export function TravauxListe({
                     separatorBefore: true,
                   })
                 }
-                const lieuTexte = lieuPrincipalTexte(c)
                 const texteHabituel = c.description?.trim()
                   ? c.description
                   : `Créé le ${formatDate(c.date_demande)}`
@@ -233,11 +233,12 @@ export function TravauxListe({
                     icon={HardHat}
                     tone={statutTravauxTone(c.statut_travaux_id)}
                     titre={c.titre}
-                    sousTitre={
-                      lieuTexte
-                        ? `${lieuTexte} · ${texteHabituel}`
-                        : texteHabituel
-                    }
+                    media={<MediaTravaux travaux={c} etats={etatsChambres} />}
+                    sousTitre={sousTitreTravaux(
+                      c,
+                      texteHabituel,
+                      etatsChambres,
+                    )}
                     statutLabel={statutLabel}
                     date={dateAffichee(c)}
                     documents={documentsParTravaux.get(c.id) ?? []}

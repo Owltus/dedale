@@ -11,8 +11,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useActionsDemande } from '@/features/demandes/use-actions-demande'
 import { useCurrentRole } from '@/hooks/use-current-role'
 import { useAuth } from '@/auth'
-import { LIEU_NON_PRECISE } from '@/features/demandes/etat'
+import { LIEU_NON_PRECISE, STATUT_DI_CLOTURE } from '@/features/demandes/etat'
 import { TitreLieu } from '@/features/demandes/components/titre-lieu'
+import {
+  LieuChambres,
+  MediaChambre,
+  useEtatChambres,
+} from '@/features/stayntouch/components/badge-chambre'
 import { statutsTravauxQueries } from '@/features/travaux/queries'
 import { statutsEvenementsQueries } from '@/features/evenements/queries'
 import { activiteQueries } from '../activite-queries'
@@ -97,6 +102,8 @@ export function ZoneActivite({ siteId }: ZoneActiviteProps) {
   const navigate = useNavigate()
   // Compteur sur l'onglet : lignes non clôturées (même source que la sidebar).
   const nonClotures = useNonClotures(siteId)
+  // État StayNTouch des chambres, comme sur la page Demandes (admin / manager / technicien).
+  const etatsChambres = useEtatChambres(siteId)
 
   // Référentiels de statuts : les travaux et les événements tirent leur libellé
   // de la base (les demandes ont trois statuts figés côté front).
@@ -279,12 +286,35 @@ export function ZoneActivite({ siteId }: ZoneActiviteProps) {
                           key={l.id}
                           size="xs"
                           tone={l.tone}
-                          media={<RowMediaIcon icon={o.icon} />}
-                          title={
-                            <TitreLieu
+                          media={
+                            <MediaChambre
                               lieu={lieu}
-                              chargement={lieuxEnChargement}
+                              etats={
+                                demande &&
+                                demande.statut_di_id !== STATUT_DI_CLOTURE
+                                  ? etatsChambres
+                                  : undefined
+                              }
+                              icon={o.icon}
+                              size="xs"
                             />
+                          }
+                          title={
+                            lieu &&
+                            demande &&
+                            demande.statut_di_id !== STATUT_DI_CLOTURE ? (
+                              <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+                                <LieuChambres
+                                  lieu={lieu}
+                                  etats={etatsChambres}
+                                />
+                              </span>
+                            ) : (
+                              <TitreLieu
+                                lieu={lieu}
+                                chargement={lieuxEnChargement}
+                              />
+                            )
                           }
                           titleLabel={`${lieu ?? LIEU_NON_PRECISE} — ${l.titre}`}
                           subtitle={l.titre}

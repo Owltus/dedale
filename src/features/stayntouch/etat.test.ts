@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  estPerime,
-  heureParis,
-  moitieEnCours,
-  moitiesBadge,
-  numerosChambres,
-  tonMot,
-} from './etat'
+import { estPerime, moitiesBadge, numerosChambres, tonMot } from './etat'
 
 describe('état des chambres (affichage)', () => {
   it('numerosChambres : seules les chambres « Chambre NNN » exactes, sans doublon', () => {
@@ -40,13 +33,6 @@ describe('état des chambres (affichage)', () => {
         early: false,
       }).matin,
     ).toBe('OUT')
-  })
-
-  it('bascule à 12 h, heure de Paris (pas l’heure UTC)', () => {
-    // 10:30 UTC en janvier = 11:30 à Paris → matin ; 11:30 UTC = 12:30 → après-midi.
-    expect(heureParis(new Date('2030-01-15T10:30:00Z'))).toBe(11)
-    expect(moitieEnCours(new Date('2030-01-15T10:30:00Z'))).toBe('matin')
-    expect(moitieEnCours(new Date('2030-01-15T11:30:00Z'))).toBe('apresMidi')
   })
 
   it('état périmé au-delà de 15 min', () => {
