@@ -234,11 +234,10 @@ export function OtCard({
           </div>
         )
       }
-      // Sous `sm` : couleur seule, ni badge ni icône documents ; seule la date
-      // « JJ/MM/AA » reste, à droite du titre (décisions PO du 11/12/2026). Mode
-      // compact (popup planning) : badge nu, sans icône ni date courte.
-      mobileBadge={compact ? badgeCompact : undefined}
-      mobileTitreFin={compact ? undefined : formatDateCourte(dateRetenue)}
+      // Sous `sm`, PARTOUT (liste, popups du planning et du tableau de bord) :
+      // couleur seule, ni badge ni icône documents ; seule la date « JJ/MM/AA »
+      // reste, à droite du titre (décisions PO du 11/12/2026).
+      mobileTitreFin={formatDateCourte(dateRetenue)}
       onClick={() =>
         void navigate({
           to: '/ordres-travail/$otId',
