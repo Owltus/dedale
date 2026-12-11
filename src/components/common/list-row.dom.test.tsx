@@ -407,3 +407,78 @@ describe('ListRow — fuzzing du contenu', () => {
     expect(boutons[0]?.getAttribute('aria-labelledby')).not.toBeNull()
   })
 })
+
+describe('ListRow — ligne mobile `mobileEtat`', () => {
+  // ORACLE : documenté — `mobileEtat` « S'AJOUTE au sous-titre, il ne le
+  // remplace pas », et n'existe que sous `sm`. C'est ce qui garde le constat
+  // d'une DI lisible quand la date descend sous le texte.
+  it.each([
+    ['média', <div key="m" data-testid="vignette" />],
+    ['standard', undefined],
+  ])('variante %s : rendue sous le sous-titre, sans le masquer', (_, media) => {
+    render(
+      <ListRow
+        title="Chambre 214"
+        subtitle="Fuite sous le lavabo"
+        mobileEtat="12/12"
+        media={media}
+      />,
+    )
+    const etat = screen.getByText('12/12')
+    expect(etat.className).toContain('sm:hidden')
+    const sousTitre = screen.getByText('Fuite sous le lavabo')
+    expect(sousTitre.className).not.toContain('hidden')
+    // Ordre visuel : sous-titre PUIS ligne d'état.
+    expect(
+      sousTitre.compareDocumentPosition(etat) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
+  it('absente : aucune ligne réservée', () => {
+    const { container } = render(
+      <ListRow title="Chambre 214" subtitle="Fuite" />,
+    )
+    expect(container.querySelectorAll('.leading-4')).toHaveLength(0)
+  })
+
+  // ORACLE : le slot `mobileBadge` est relevé au-dessus de l'overlay de clic
+  // dans LES DEUX variantes (la standard l'oubliait).
+  it('variante standard : `mobileBadge` est au-dessus de l’overlay', () => {
+    render(
+      <ListRow
+        title="Chambre 214"
+        mobileBadge={<span>En cours</span>}
+        onClick={() => undefined}
+      />,
+    )
+    expect(screen.getByText('En cours').parentElement?.className).toContain(
+      'z-10',
+    )
+  })
+})
+
+describe('ListRow — `mobileTitreFin` (à droite du titre, téléphone)', () => {
+  it('sur la ligne du titre, masqué dès `sm`, hors du nom accessible', () => {
+    render(
+      <ListRow
+        media={<span />}
+        title="Contrôle extincteurs"
+        mobileTitreFin="12/12/26"
+        onClick={() => undefined}
+      />,
+    )
+    const date = screen.getByText('12/12/26')
+    const titre = screen.getByText('Contrôle extincteurs')
+    expect(date.parentElement).toBe(titre.parentElement)
+    expect(date.className).toContain('sm:hidden')
+    expect(
+      screen.getByRole('button', { name: 'Contrôle extincteurs' }),
+    ).toBeInTheDocument()
+  })
+
+  it('absent quand non fourni', () => {
+    render(<ListRow title="Sans date" />)
+    expect(screen.queryByText(/\d{2}\/\d{2}\/\d{2}/)).toBeNull()
+  })
+})

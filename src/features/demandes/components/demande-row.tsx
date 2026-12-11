@@ -96,8 +96,10 @@ export function DemandeRow({
           },
         })
       }
+      // Téléphone : COULEUR SEULE (liseré à gauche), ni badge ni date — décision
+      // PO du 11/12/2026 : sur petit écran, le contenu prime. Seules les cartes du
+      // Plan de maintenance et des OT gardent leur badge.
       badges={statutColonne}
-      mobileBadge={statutColonne}
       menuActions={menuActions}
     />
   )

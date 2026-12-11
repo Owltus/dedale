@@ -5,11 +5,8 @@ import {
   statutAffichageOt,
   statutPlanningOt,
 } from '@/features/ordres-travail/statut-affichage'
-import { formatDateAvecSemaineIso } from '@/lib/date'
-import {
-  EPAISSEUR_ICONE_MEDIA,
-  tailleIconeMedia,
-} from '@/components/common/row-media-icon'
+import { formatDateAvecSemaineIso, formatDateCourte } from '@/lib/date'
+import { IconeVignette } from '@/components/common/row-media-icon'
 import { ListRow } from '@/components/common/list-row'
 import { StatutColonne } from '@/components/common/statut-colonne'
 import { StatusBadge } from '@/components/common/status-badge'
@@ -124,13 +121,12 @@ export function OtCard({
   // la semaine commence le lundi, cf. `formatDateAvecSemaineIso`) — y compris la
   // date de clôture, qui ne faisait jusqu'ici exception à tort.
   const estTerminal = estVerrouille(ot.statut)
-  const dateAffichee =
-    estTerminal && ot.date_cloture
-      ? formatDateAvecSemaineIso(ot.date_cloture)
-      : formatDateAvecSemaineIso(ot.date_prevue)
-  // Colonne de statut (badge + date, largeur fixe centrée) — affichée à l'identique
-  // au BUREAU (slot `badges`) ET sur MOBILE (slot `mobileBadge`) → badges et dates
-  // centrés et alignés d'une carte à l'autre, à toutes les tailles.
+  const dateRetenue =
+    estTerminal && ot.date_cloture ? ot.date_cloture : ot.date_prevue
+  const dateAffichee = formatDateAvecSemaineIso(dateRetenue)
+  // Colonne de statut du BUREAU (badge + date, largeur fixe centrée) → badges et
+  // dates alignés d'une carte à l'autre. Sur téléphone : couleur seule (liséré),
+  // ni badge ni date (décision PO du 11/12/2026).
   const statutColonne = <StatutColonne statut={statut} meta={dateAffichee} />
   // Mode COMPACT (popup planning) : badge de statut NU, sans la colonne fixe `w-36`
   // ni le relevé → la ligne ne peut plus déborder dans un modal étroit.
@@ -151,7 +147,7 @@ export function OtCard({
         size={compact ? 'sm' : 'md'}
       />
     ) : null
-  // Emplacement pour compact/mobile (où le relevé n'existe pas) : SANS icône,
+  // Emplacement pour le mode compact (où le relevé n'existe pas) : SANS icône,
   // ne rend RIEN — pas de largeur à réserver pour un OT sans document, la
   // place revient au titre/sous-titre (priorité responsive, cf. `indicateurZone`
   // ci-dessous pour le raisonnement complet).
@@ -206,9 +202,9 @@ export function OtCard({
           url={urlOf(ot.miniature_id)}
           fallback={
             // Taille commune des icônes de vignette, selon la densité de la ligne.
-            <ClipboardList
-              className={tailleIconeMedia(compact ? 'sm' : undefined)}
-              strokeWidth={EPAISSEUR_ICONE_MEDIA}
+            <IconeVignette
+              icon={ClipboardList}
+              size={compact ? 'sm' : undefined}
             />
           }
           alt=""
@@ -238,14 +234,11 @@ export function OtCard({
           </div>
         )
       }
-      // Sous `sm` : MÊME icône documents (décision : visible aussi sur mobile,
-      // contrairement au relevé) + la colonne de statut (ou le badge compact).
-      mobileBadge={
-        <div className="flex items-center gap-2">
-          {documentIconSlot}
-          {compact ? badgeCompact : statutColonne}
-        </div>
-      }
+      // Sous `sm` : couleur seule, ni badge ni icône documents ; seule la date
+      // « JJ/MM/AA » reste, à droite du titre (décisions PO du 11/12/2026). Mode
+      // compact (popup planning) : badge nu, sans icône ni date courte.
+      mobileBadge={compact ? badgeCompact : undefined}
+      mobileTitreFin={compact ? undefined : formatDateCourte(dateRetenue)}
       onClick={() =>
         void navigate({
           to: '/ordres-travail/$otId',

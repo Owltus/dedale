@@ -1,3 +1,4 @@
+import { IconeVignette } from '@/components/common/row-media-icon'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Package, Paperclip, Plus, Wrench } from 'lucide-react'
@@ -114,7 +115,7 @@ export function GammeDetail({
             thumbnail={
               <MiniatureThumb
                 url={urlOf(gamme.miniature_id)}
-                fallback={<Wrench className="size-10" />}
+                fallback={<IconeVignette icon={Wrench} size="lg" />}
                 alt=""
                 onError={refreshMiniatures}
                 className="size-full rounded-none"
@@ -314,7 +315,7 @@ function EquipementsTab({
                   media={
                     <MiniatureThumb
                       url={urlOf(e.miniature_id)}
-                      fallback={<Package className="size-10" />}
+                      fallback={<IconeVignette icon={Package} />}
                       alt=""
                       onError={refreshMiniatures}
                       className="size-full rounded-none"

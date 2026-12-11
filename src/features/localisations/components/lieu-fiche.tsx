@@ -1,3 +1,4 @@
+import { IconeVignette } from '@/components/common/row-media-icon'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { DoorOpen } from 'lucide-react'
@@ -78,7 +79,7 @@ export function LieuFiche({
               thumbnail={
                 <MiniatureThumb
                   url={urlOf(lieu.miniature_id)}
-                  fallback={<DoorOpen className="size-10" />}
+                  fallback={<IconeVignette icon={DoorOpen} size="lg" />}
                   alt=""
                   onError={refreshMiniatures}
                   className="size-full rounded-none"

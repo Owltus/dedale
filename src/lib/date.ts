@@ -1,4 +1,9 @@
 const FR_DATE = new Intl.DateTimeFormat('fr-FR')
+const FR_DATE_COURTE = new Intl.DateTimeFormat('fr-FR', {
+  day: '2-digit',
+  month: '2-digit',
+  year: '2-digit',
+})
 const FR_DATE_LONG = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' })
 
 // ── Dates nues locales ────────────────────────────────────────────────────────
@@ -76,6 +81,20 @@ export function formatDate(value: string | Date | null | undefined): string {
   if (!value) return '—'
   const d = new Date(value)
   return Number.isNaN(d.getTime()) ? '—' : FR_DATE.format(d)
+}
+
+/**
+ * Date COURTE « JJ/MM/AA » (« — » si vide/invalide). Réservée à la carte OT sur
+ * TÉLÉPHONE, à droite du titre : exception VOULUE à la règle « toute date porte
+ * sa semaine ISO », faute de place (décision PO du 11/12/2026). Le bureau garde
+ * `formatDateAvecSemaineIso`.
+ */
+export function formatDateCourte(
+  value: string | Date | null | undefined,
+): string {
+  if (!value) return '—'
+  const d = new Date(value)
+  return Number.isNaN(d.getTime()) ? '—' : FR_DATE_COURTE.format(d)
 }
 
 /** Formate une date ISO ou un Date en format long (« 6 juin 2026 »). « — » si vide/invalide. */

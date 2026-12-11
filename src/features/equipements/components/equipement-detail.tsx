@@ -34,7 +34,7 @@ import { FileDropOverlay } from '@/components/common/file-drop-overlay'
 import { EmptyState } from '@/components/common/empty-state'
 import { QueryState } from '@/components/common/query-state'
 import { ListRow } from '@/components/common/list-row'
-import { RowMediaIcon } from '@/components/common/row-media-icon'
+import { RowMediaIcon, IconeVignette } from '@/components/common/row-media-icon'
 import { ListRowSkeletons } from '@/components/common/list-row-skeletons'
 import type { Database } from '@/lib/database.types'
 
@@ -132,7 +132,7 @@ export function EquipementDetail({
             thumbnail={
               <MiniatureThumb
                 url={urlOf(equipement.miniature_id)}
-                fallback={<Package className="size-10" />}
+                fallback={<IconeVignette icon={Package} size="lg" />}
                 alt=""
                 onError={refreshMiniatures}
                 className="size-full rounded-none"

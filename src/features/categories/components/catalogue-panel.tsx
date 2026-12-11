@@ -1,3 +1,4 @@
+import { IconeVignette } from '@/components/common/row-media-icon'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -648,7 +649,7 @@ export function CataloguePanel<T extends CatalogueModele>({
                         media={
                           <MiniatureThumb
                             url={urlOf(cat.miniature_id)}
-                            fallback={<Folder className="size-10" />}
+                            fallback={<IconeVignette icon={Folder} />}
                             // Image décorative : le titre porte déjà le nom accessible.
                             alt=""
                             onError={refreshMiniatures}
@@ -701,7 +702,7 @@ export function CataloguePanel<T extends CatalogueModele>({
                           <MiniatureThumb
                             url={urlOf(modele.miniature_id)}
                             fallback={
-                              <ModeleFallbackIcon className="size-10" />
+                              <IconeVignette icon={ModeleFallbackIcon} />
                             }
                             alt=""
                             onError={refreshMiniatures}

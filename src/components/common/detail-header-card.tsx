@@ -1,3 +1,4 @@
+import { IconeVignette } from '@/components/common/row-media-icon'
 import type { ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import type { StatusTone } from '@/components/common/status-badge'
@@ -94,9 +95,8 @@ export function DetailHeaderCard({
         <div className="aspect-square h-full shrink-0">{thumbnail}</div>
       ) : FallbackIcon ? (
         <div className="flex aspect-square h-full shrink-0 items-center justify-center bg-muted text-muted-foreground">
-          {/* size-10 : la MÊME taille que RowMediaIcon impose dans les listes,
-              pour qu'une entité sans image ait la même icône des deux côtés. */}
-          <FallbackIcon className="size-10" />
+          {/* Même icône que les cartes de liste (carré de 80 px des deux côtés). */}
+          <IconeVignette icon={FallbackIcon} size="lg" />
         </div>
       ) : null}
       <div

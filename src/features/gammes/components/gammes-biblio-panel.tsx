@@ -1,3 +1,4 @@
+import { IconeVignette } from '@/components/common/row-media-icon'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -926,7 +927,7 @@ function GammeBiblioDetail({
           media={
             <MiniatureThumb
               url={urlOf(gamme.miniature_id)}
-              fallback={<Wrench className="size-10" />}
+              fallback={<IconeVignette icon={Wrench} />}
               alt=""
               onError={refreshMiniatures}
               className="size-full rounded-none"

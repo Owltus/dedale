@@ -1,3 +1,4 @@
+import { IconeVignette } from '@/components/common/row-media-icon'
 import { useState } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { Package } from 'lucide-react'
@@ -73,7 +74,7 @@ export function LieuOngletEquipements({
               media={
                 <MiniatureThumb
                   url={urlOf(eq.miniature_id)}
-                  fallback={<Package className="size-10" />}
+                  fallback={<IconeVignette icon={Package} />}
                   alt=""
                   onError={refreshMiniatures}
                   className="size-full rounded-none"

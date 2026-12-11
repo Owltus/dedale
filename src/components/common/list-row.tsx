@@ -40,13 +40,24 @@ export interface ListRowProps {
    */
   mobileMeta?: ReactNode
   /**
-   * Contenu (typiquement la colonne de STATUT) maintenu VISIBLE sous `sm`, dans la
-   * colonne de droite, là où `badges`/`meta` sont masqués. OPT-IN — pour les cartes
-   * dont le statut est l'info clé à ne pas perdre sur petit écran. En général, la
-   * MÊME `StatutColonne` que `badges` (badge + date/périodicité) → centrée et alignée
-   * d'une carte à l'autre comme au bureau.
+   * Contenu (typiquement le STATUT) maintenu VISIBLE sous `sm`, dans la colonne de
+   * droite, là où `badges`/`meta` sont masqués. OPT-IN — pour les cartes dont le
+   * statut est l'info clé à ne pas perdre sur petit écran. Sur téléphone, les cartes
+   * à statut n'en mettent plus (couleur seule, décision PO du 11/12/2026) ; JAMAIS
+   * la colonne de bureau à largeur fixe (elle laissait ~70 px au titre).
    */
   mobileBadge?: ReactNode
+  /**
+   * 3e LIGNE, sous le sous-titre, UNIQUEMENT sous `sm` (petit texte atténué) : une
+   * info secondaire utile sur petit écran (ex. montant d'un investissement). Contrairement à `mobileMeta` (variante média), elle S'AJOUTE au
+   * sous-titre, elle ne le remplace pas. OPT-IN.
+   */
+  mobileEtat?: ReactNode
+  /**
+   * Petit texte atténué À DROITE DU TITRE, sur la même ligne, UNIQUEMENT sous `sm`
+   * (ex. date « JJ/MM/AA » de la carte OT). Le titre se tronque avant lui. OPT-IN.
+   */
+  mobileTitreFin?: ReactNode
   /**
    * Actions (boutons icône) — ANCIEN mode. Un clic dessus ne déclenche pas
    * `onClick`. Révélées au survol. Conservé pour les pages non encore migrées ;
@@ -72,7 +83,7 @@ export interface ListRowProps {
   titleLabel?: string
   /**
    * Densité (hauteur) de la carte, cadrée par le composant pour rester homogène :
-   * `'md'` par défaut (variante média `h-20`, standard `py-3`), `'sm'` plus
+   * `'md'` par défaut (variante média `h-16` puis `h-20` dès `sm`, standard `py-3`), `'sm'` plus
    * compacte, `'xs'` la plus dense (variante média `h-11`, texte
    * réduit — pour les listes très denses type tableau de bord). La vignette média
    * suit (`h-full`). `fine` (h-12) nomme la hauteur que les listes
@@ -108,7 +119,9 @@ export const MEDIA_HEIGHT: Record<ListRowSize, string> = {
   xs: 'h-11',
   fine: 'h-12',
   sm: 'h-14',
-  md: 'h-20',
+  // Téléphone : carré de 64 px (décision PO 11/12/2026) — trois lignes de texte
+  // y tiennent (24 + 20 + 16) ; 80 px au-dessus de `sm`.
+  md: 'h-16 sm:h-20',
 }
 const ROW_PADDING: Record<ListRowSize, string> = {
   xs: 'py-1',
@@ -158,6 +171,8 @@ export function ListRow({
   meta,
   mobileMeta,
   mobileBadge,
+  mobileEtat,
+  mobileTitreFin,
   tone,
   metaEtiree = false,
   actions,
@@ -213,15 +228,25 @@ export function ListRow({
         <div
           className={cn(
             'flex min-w-0 flex-1 items-center',
-            dense ? 'gap-2 px-3' : 'gap-3 px-4',
+            dense ? 'gap-2 px-3' : 'gap-2 px-3 sm:gap-3 sm:px-4',
           )}
         >
           <div className={cn('min-w-0 flex-1', metaEtiree && 'sm:flex-none')}>
-            <div
-              id={titleId}
-              className={cn('truncate font-medium', dense && 'text-sm')}
-            >
-              {title}
+            <div className="flex items-baseline gap-2">
+              <div
+                id={titleId}
+                className={cn(
+                  'min-w-0 flex-1 truncate font-medium',
+                  dense && 'text-sm',
+                )}
+              >
+                {title}
+              </div>
+              {mobileTitreFin !== undefined && (
+                <span className="shrink-0 text-xs text-muted-foreground tabular-nums sm:hidden">
+                  {mobileTitreFin}
+                </span>
+              )}
             </div>
             {/* Ligne de description TOUJOURS présente (espace insécable si vide) →
                 titre et description à position STABLE, qu'il y ait une description
@@ -241,6 +266,12 @@ export function ListRow({
             {mobileMeta !== undefined && (
               <div className="truncate text-xs text-muted-foreground sm:hidden">
                 {mobileMeta}
+              </div>
+            )}
+            {/* 3e ligne mobile : temporalité (date courte, périodicité…). */}
+            {mobileEtat !== undefined && (
+              <div className="truncate text-xs leading-4 text-muted-foreground sm:hidden">
+                {mobileEtat}
               </div>
             )}
           </div>
@@ -276,7 +307,7 @@ export function ListRow({
     card = (
       <div
         className={cn(
-          'group relative flex items-center gap-3 rounded-lg border bg-card px-4',
+          'group relative flex items-center gap-2 rounded-lg border bg-card px-3 sm:gap-3 sm:px-4',
           ROW_PADDING[size],
           tone !== undefined && TONE_ACCENT[tone],
           clickable && 'transition-colors hover:bg-accent/40',
@@ -296,8 +327,15 @@ export function ListRow({
           <span className="shrink-0 text-muted-foreground">{icon}</span>
         )}
         <div className={cn('min-w-0 flex-1', metaEtiree && 'sm:flex-none')}>
-          <div id={titleId} className="truncate font-medium">
-            {title}
+          <div className="flex items-baseline gap-2">
+            <div id={titleId} className="min-w-0 flex-1 truncate font-medium">
+              {title}
+            </div>
+            {mobileTitreFin !== undefined && (
+              <span className="shrink-0 text-xs text-muted-foreground tabular-nums sm:hidden">
+                {mobileTitreFin}
+              </span>
+            )}
           </div>
           {subtitle !== undefined && (
             <div className="line-clamp-2 text-sm text-muted-foreground">
@@ -311,9 +349,14 @@ export function ListRow({
               {mobileMeta}
             </div>
           )}
+          {mobileEtat !== undefined && (
+            <div className="truncate text-xs leading-4 text-muted-foreground sm:hidden">
+              {mobileEtat}
+            </div>
+          )}
         </div>
         {mobileBadge !== undefined && (
-          <div className="flex shrink-0 items-center sm:hidden">
+          <div className="relative z-10 flex shrink-0 items-center sm:hidden">
             {mobileBadge}
           </div>
         )}

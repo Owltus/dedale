@@ -1,3 +1,4 @@
+import { IconeVignette } from '@/components/common/row-media-icon'
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -132,7 +133,7 @@ export function PrestatairesListe({
                     media={
                       <MiniatureThumb
                         url={urlOf(p.miniature_id)}
-                        fallback={<Truck className="size-10" />}
+                        fallback={<IconeVignette icon={Truck} />}
                         alt=""
                         onError={refreshMiniatures}
                         className="size-full rounded-none"

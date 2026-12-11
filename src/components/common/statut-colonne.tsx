@@ -10,6 +10,9 @@ import { cn } from '@/lib/utils'
  * libellés de longueurs variables. `statut` absent (chargement, ou carte sans
  * statut) → badge masqué mais la colonne RÉSERVE sa place : pas de décalage quand
  * il apparaît.
+ *
+ * Bureau seulement : sur téléphone, les cartes à statut n'affichent que leur couleur
+ * (liséré de `ListRow`), ni badge ni date (décision PO du 11/12/2026).
  */
 export function StatutColonne({
   statut,

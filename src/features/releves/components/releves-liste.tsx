@@ -1,3 +1,4 @@
+import { IconeVignette } from '@/components/common/row-media-icon'
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -58,7 +59,7 @@ export function RelevesListe({ siteId }: { siteId: string }) {
                   media={
                     <MiniatureThumb
                       url={urlOf(g.miniatureId)}
-                      fallback={<Gauge className="size-10" />}
+                      fallback={<IconeVignette icon={Gauge} />}
                       alt=""
                       onError={refreshMiniatures}
                       className="size-full rounded-none"

@@ -1,3 +1,4 @@
+import { IconeVignette } from '@/components/common/row-media-icon'
 import { useState, type ComponentType } from 'react'
 import { Pencil, Plus, Truck } from 'lucide-react'
 import type { ContratRow } from '../queries'
@@ -129,7 +130,7 @@ export function PrestataireDetail({
             thumbnail={
               <MiniatureThumb
                 url={urlOf(prestataire.miniature_id)}
-                fallback={<Truck className="size-10" />}
+                fallback={<IconeVignette icon={Truck} size="lg" />}
                 alt=""
                 onError={refreshMiniatures}
                 className="size-full rounded-none"

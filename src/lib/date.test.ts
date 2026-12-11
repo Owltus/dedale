@@ -4,6 +4,7 @@ import {
   ajouterSemaines,
   formatDate,
   formatDateAvecSemaineIso,
+  formatDateCourte,
   formatDateLong,
   isoLocale,
   lundiDeLaSemaine,
@@ -30,6 +31,19 @@ describe('formatDate', () => {
 
   it('renvoie « — » pour une date invalide', () => {
     expect(formatDate('pas-une-date')).toBe('—')
+  })
+})
+
+describe('formatDateCourte', () => {
+  it('formate en JJ/MM/AA', () => {
+    expect(formatDateCourte('2026-12-12T10:00:00')).toBe('12/12/26')
+    expect(formatDateCourte(new Date(2027, 0, 3))).toBe('03/01/27')
+  })
+
+  it('renvoie « — » pour vide ou invalide', () => {
+    expect(formatDateCourte(null)).toBe('—')
+    expect(formatDateCourte(undefined)).toBe('—')
+    expect(formatDateCourte('pas-une-date')).toBe('—')
   })
 })
 

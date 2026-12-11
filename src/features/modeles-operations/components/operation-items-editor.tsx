@@ -1,3 +1,4 @@
+import { IconeVignette } from '@/components/common/row-media-icon'
 import { useQuery } from '@tanstack/react-query'
 import { ListChecks, Pencil, Plus, Trash2 } from 'lucide-react'
 import { modelesOperationsQueries } from '../queries'
@@ -55,7 +56,7 @@ export function OperationItemsEditor({
         media={
           <MiniatureThumb
             url={urlOf(modele.miniature_id)}
-            fallback={<ListChecks className="size-10" />}
+            fallback={<IconeVignette icon={ListChecks} />}
             alt=""
             onError={refreshMiniatures}
             className="size-full rounded-none"

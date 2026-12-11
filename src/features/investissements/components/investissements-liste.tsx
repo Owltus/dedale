@@ -209,11 +209,16 @@ export function InvestissementsListe({
                       })
                     }
                     // Même gabarit que les cartes d'ordres de travail
-                    // (demande PO) : colonne `StatutColonne` à largeur fixe,
-                    // badge en haut, montant CENTRÉ dessous — alignés d'une
-                    // carte à l'autre, au bureau comme sur téléphone.
+                    // (demande PO) : au bureau, colonne `StatutColonne` à
+                    // largeur fixe, badge en haut, montant CENTRÉ dessous.
+                    // Téléphone : couleur seule (liseré), sans badge ; le
+                    // montant reste lisible sous le texte.
                     badges={colonne}
-                    mobileBadge={colonne}
+                    mobileEtat={
+                      <span className="font-medium text-foreground tabular-nums">
+                        {montantPrincipal(inv)}
+                      </span>
+                    }
                     menuActions={
                       canManage
                         ? actionsEditionSuppression({

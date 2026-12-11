@@ -1,3 +1,4 @@
+import { IconeVignette } from '@/components/common/row-media-icon'
 import { Wrench } from 'lucide-react'
 import type { RowAction } from '@/components/common/row-actions'
 import { ListRow } from '@/components/common/list-row'
@@ -59,7 +60,7 @@ export function GammeCard({
   const media = (
     <MiniatureThumb
       url={urlOf(gamme.miniature_id)}
-      fallback={<Wrench className="size-10" />}
+      fallback={<IconeVignette icon={Wrench} />}
       alt=""
       onError={refreshMiniatures}
       className="size-full rounded-none"
@@ -86,8 +87,8 @@ export function GammeCard({
     // Colonne de droite (brique `StatutColonne`) — MÊME gabarit que la carte OT :
     // badge de statut EN HAUT, périodicité EN DESSOUS (là où l'OT met la date). Statut
     // masqué tant que les OT chargent (pas de « À programmer » trompeur) ; la
-    // périodicité reste affichée. RÉAFFICHÉE à l'identique sur mobile (`mobileBadge`)
-    // → badges et périodicités centrés et alignés à toutes les tailles.
+    // périodicité reste affichée. Téléphone : couleur seule (liséré), ni badge ni
+    // périodicité (décision PO du 11/12/2026).
     const statutColonne = (
       <StatutColonne
         statut={statutPending ? undefined : statut}
@@ -105,9 +106,6 @@ export function GammeCard({
         // Demandes) — masqué pendant le chargement.
         tone={statutPending ? undefined : statut.tone}
         badges={statutColonne}
-        // Sous `sm` : la MÊME colonne de statut (le sous-titre description reste
-        // visible → pas besoin de `mobileMeta`).
-        mobileBadge={statutColonne}
         onClick={onClick}
         menuActions={menuActions}
       />

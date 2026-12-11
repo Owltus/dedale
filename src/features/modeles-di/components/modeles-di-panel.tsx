@@ -1,3 +1,4 @@
+import { IconeVignette } from '@/components/common/row-media-icon'
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { FileText, PackagePlus, Upload } from 'lucide-react'
@@ -199,7 +200,7 @@ export function ModelesDiPanel() {
                     media={
                       <MiniatureThumb
                         url={urlOf(modele.miniature_id)}
-                        fallback={<FileText className="size-10" />}
+                        fallback={<IconeVignette icon={FileText} />}
                         alt=""
                         onError={refreshMiniatures}
                         className="size-full rounded-none"

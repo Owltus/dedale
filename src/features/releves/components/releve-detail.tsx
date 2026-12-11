@@ -1,3 +1,4 @@
+import { IconeVignette } from '@/components/common/row-media-icon'
 import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -94,7 +95,7 @@ export function ReleveDetail({
         thumbnail={
           <MiniatureThumb
             url={urlOf(gamme.miniatureId)}
-            fallback={<Gauge className="size-10" />}
+            fallback={<IconeVignette icon={Gauge} size="lg" />}
             alt=""
             onError={refreshMiniatures}
             className="size-full rounded-none"

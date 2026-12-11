@@ -1,3 +1,4 @@
+import { IconeVignette } from '@/components/common/row-media-icon'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -426,7 +427,7 @@ export function LocalisationsExplorer({
                 media={
                   <MiniatureThumb
                     url={urlOf(l.miniature_id)}
-                    fallback={<DoorOpen className="size-10" />}
+                    fallback={<IconeVignette icon={DoorOpen} />}
                     alt=""
                     onError={refreshMiniatures}
                     className="size-full rounded-none"
@@ -470,7 +471,7 @@ export function LocalisationsExplorer({
                 media={
                   <MiniatureThumb
                     url={urlOf(n.miniature_id)}
-                    fallback={<Layers className="size-10" />}
+                    fallback={<IconeVignette icon={Layers} />}
                     alt=""
                     onError={refreshMiniatures}
                     className="size-full rounded-none"
@@ -516,7 +517,7 @@ export function LocalisationsExplorer({
                 media={
                   <MiniatureThumb
                     url={urlOf(b.miniature_id)}
-                    fallback={<Building className="size-10" />}
+                    fallback={<IconeVignette icon={Building} />}
                     alt=""
                     onError={refreshMiniatures}
                     className="size-full rounded-none"

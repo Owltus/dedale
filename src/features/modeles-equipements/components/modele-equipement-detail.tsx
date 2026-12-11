@@ -1,3 +1,4 @@
+import { IconeVignette } from '@/components/common/row-media-icon'
 import { useState, type ReactNode } from 'react'
 import {
   Package,
@@ -114,7 +115,7 @@ export function ModeleEquipementDetail({
         media={
           <MiniatureThumb
             url={urlOf(modele.miniature_id)}
-            fallback={<Package className="size-10" />}
+            fallback={<IconeVignette icon={Package} />}
             alt=""
             onError={refreshMiniatures}
             className="size-full rounded-none"

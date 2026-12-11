@@ -1,3 +1,4 @@
+import { IconeVignette } from '@/components/common/row-media-icon'
 import { Folder, Inbox } from 'lucide-react'
 import type { RowAction } from '@/components/common/row-actions'
 import { ListRow } from '@/components/common/list-row'
@@ -80,12 +81,11 @@ export function CategorieCard({
     ) : undefined
 
   // Mode statut : colonne `StatutColonne` (badge centré, même gabarit aligné que la
-  // carte OT), affichée au BUREAU (`badges`) ET sur MOBILE (`mobileBadge`) → badges
-  // centrés et alignés d'une carte à l'autre à toutes les tailles. Sinon : badges de
-  // périmètre (repliés en texte sur mobile via `mobileMeta`).
+  // carte OT) au BUREAU (`badges`) ; sur TÉLÉPHONE, couleur seule (liséré), sans
+  // badge (décision PO du 11/12/2026). Sinon : badges de périmètre (repliés en
+  // texte sur mobile via `mobileMeta`).
   const statutColonne = <StatutColonne statut={statut} />
   const badges = statutMode ? statutColonne : scope
-  const mobileBadge = statutMode ? statutColonne : undefined
   const mobileMeta = statutMode ? undefined : scope
 
   return (
@@ -95,9 +95,9 @@ export function CategorieCard({
           url={virtual ? null : urlOf(categorie.miniature_id)}
           fallback={
             virtual ? (
-              <Inbox className="size-10" />
+              <IconeVignette icon={Inbox} />
             ) : (
-              <Folder className="size-10" />
+              <IconeVignette icon={Folder} />
             )
           }
           alt=""
@@ -111,7 +111,6 @@ export function CategorieCard({
       // Demandes) — uniquement en mode statut.
       tone={statut?.tone}
       badges={badges}
-      mobileBadge={mobileBadge}
       mobileMeta={mobileMeta}
       onClick={onClick}
       menuActions={menuActions}

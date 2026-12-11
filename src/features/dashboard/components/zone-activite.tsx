@@ -319,7 +319,7 @@ export function ZoneActivite({ siteId }: ZoneActiviteProps) {
                           titleLabel={`${lieu ?? LIEU_NON_PRECISE} — ${l.titre}`}
                           subtitle={l.titre}
                           badges={colonne}
-                          mobileBadge={colonne}
+                          // Téléphone : couleur seule (liseré), ni badge ni date.
                           onClick={() => ouvrir(l)}
                           menuActions={actions.length ? actions : undefined}
                         />
@@ -333,12 +333,13 @@ export function ZoneActivite({ siteId }: ZoneActiviteProps) {
                         media={<RowMediaIcon icon={o.icon} />}
                         title={l.titre}
                         subtitle={l.sousTitre}
+                        mobileMeta=""
                         badges={
                           <StatusBadge tone={l.tone}>{l.statut}</StatusBadge>
                         }
-                        mobileBadge={
-                          <StatusBadge tone={l.tone}>{l.statut}</StatusBadge>
-                        }
+                        // Téléphone : couleur seule (liseré), ni badge ni
+                        // date — le sous-titre (la date) est remplacé par une
+                        // ligne vide, le titre reste seul.
                         onClick={() => ouvrir(l)}
                       />
                     )

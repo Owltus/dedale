@@ -1,3 +1,4 @@
+import { RowMediaIcon } from '@/components/common/row-media-icon'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { DoorOpen, Tag } from 'lucide-react'
@@ -60,7 +61,7 @@ export function TypesLocauxPanel() {
               return (
                 <ListRow
                   key={t.id}
-                  media={<DoorOpen className="size-10" />}
+                  media={<RowMediaIcon icon={DoorOpen} />}
                   title={t.libelle}
                   subtitle={
                     champs.length > 0

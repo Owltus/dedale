@@ -1,3 +1,4 @@
+import { IconeVignette } from '@/components/common/row-media-icon'
 import { useEffect, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
@@ -517,7 +518,7 @@ export function OtDetail({ otId, siteId, canManage }: OtDetailProps) {
             thumbnail={
               <MiniatureThumb
                 url={urlOf(otMiniatureId)}
-                fallback={<ClipboardList className="size-10" />}
+                fallback={<IconeVignette icon={ClipboardList} size="lg" />}
                 alt=""
                 onError={refreshMiniatures}
                 className="size-full rounded-none"

@@ -1,3 +1,4 @@
+import { IconeVignette } from '@/components/common/row-media-icon'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -800,9 +801,9 @@ export function EquipementsExplorer({
                             url={cat.virtual ? null : urlOf(cat.miniature_id)}
                             fallback={
                               cat.virtual ? (
-                                <Inbox className="size-10" />
+                                <IconeVignette icon={Inbox} />
                               ) : (
-                                <Folder className="size-10" />
+                                <IconeVignette icon={Folder} />
                               )
                             }
                             alt=""
@@ -865,7 +866,7 @@ export function EquipementsExplorer({
                           ) : (
                             <MiniatureThumb
                               url={urlOf(eq.miniature_id)}
-                              fallback={<Package className="size-10" />}
+                              fallback={<IconeVignette icon={Package} />}
                               alt=""
                               onError={refreshMiniatures}
                               className="size-full rounded-none"

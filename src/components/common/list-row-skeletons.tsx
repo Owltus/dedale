@@ -7,7 +7,7 @@ interface ListRowSkeletonsProps {
   count?: number
   /**
    * MÊME densité que les `ListRow` réelles de la liste (`xs` h-11 · `sm` h-14 ·
-   * `md` h-20). Les hauteurs viennent de `MEDIA_HEIGHT`, la table
+   * `md` h-16 puis h-20 dès `sm`). Les hauteurs viennent de `MEDIA_HEIGHT`, la table
    * exportée par `ListRow` : une seule source, donc aucun écart possible entre
    * le squelette et le contenu qu'il annonce.
    */
@@ -44,7 +44,7 @@ export function ListRowSkeletons({
           )}
         >
           <Skeleton className="aspect-square h-full shrink-0 rounded-none" />
-          <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 px-4">
+          <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 px-3 sm:px-4">
             <Skeleton className="h-4 w-2/5" />
             {avecSousTitre && <Skeleton className="h-3 w-3/5" />}
           </div>
