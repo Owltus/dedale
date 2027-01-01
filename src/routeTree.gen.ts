@@ -9,57 +9,57 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
-import { Route as OauthConsentRouteImport } from './routes/oauth.consent'
-import { Route as AppUtilisateursRouteImport } from './routes/_app/utilisateurs'
-import { Route as AppTravauxRouteImport } from './routes/_app/travaux'
-import { Route as AppSitesRouteImport } from './routes/_app/sites'
-import { Route as AppRelevesRouteImport } from './routes/_app/releves'
-import { Route as AppRegistreRouteImport } from './routes/_app/registre'
-import { Route as AppProfilRouteImport } from './routes/_app/profil'
-import { Route as AppPrestatairesRouteImport } from './routes/_app/prestataires'
-import { Route as AppPlanningRouteImport } from './routes/_app/planning'
-import { Route as AppOrdresTravailRouteImport } from './routes/_app/ordres-travail'
-import { Route as AppLocalisationsRouteImport } from './routes/_app/localisations'
-import { Route as AppInvestissementsRouteImport } from './routes/_app/investissements'
-import { Route as AppGammesRouteImport } from './routes/_app/gammes'
-import { Route as AppEvenementsRouteImport } from './routes/_app/evenements'
-import { Route as AppEquipementsRouteImport } from './routes/_app/equipements'
-import { Route as AppDocumentsRouteImport } from './routes/_app/documents'
-import { Route as AppDemandesRouteImport } from './routes/_app/demandes'
 import { Route as AppBibliothequeRouteImport } from './routes/_app/bibliotheque'
-import { Route as AppUtilisateursIndexRouteImport } from './routes/_app/utilisateurs/index'
-import { Route as AppTravauxIndexRouteImport } from './routes/_app/travaux/index'
-import { Route as AppRelevesIndexRouteImport } from './routes/_app/releves/index'
-import { Route as AppPrestatairesIndexRouteImport } from './routes/_app/prestataires/index'
-import { Route as AppOrdresTravailIndexRouteImport } from './routes/_app/ordres-travail/index'
-import { Route as AppInvestissementsIndexRouteImport } from './routes/_app/investissements/index'
-import { Route as AppEvenementsIndexRouteImport } from './routes/_app/evenements/index'
-import { Route as AppDemandesIndexRouteImport } from './routes/_app/demandes/index'
+import { Route as AppDemandesRouteImport } from './routes/_app/demandes'
+import { Route as AppDocumentsRouteImport } from './routes/_app/documents'
+import { Route as AppEquipementsRouteImport } from './routes/_app/equipements'
+import { Route as AppEvenementsRouteImport } from './routes/_app/evenements'
+import { Route as AppGammesRouteImport } from './routes/_app/gammes'
+import { Route as AppInvestissementsRouteImport } from './routes/_app/investissements'
+import { Route as AppLocalisationsRouteImport } from './routes/_app/localisations'
+import { Route as AppOrdresTravailRouteImport } from './routes/_app/ordres-travail'
+import { Route as AppPlanningRouteImport } from './routes/_app/planning'
+import { Route as AppPrestatairesRouteImport } from './routes/_app/prestataires'
+import { Route as AppProfilRouteImport } from './routes/_app/profil'
+import { Route as AppRegistreRouteImport } from './routes/_app/registre'
+import { Route as AppRelevesRouteImport } from './routes/_app/releves'
+import { Route as AppSitesRouteImport } from './routes/_app/sites'
+import { Route as AppTravauxRouteImport } from './routes/_app/travaux'
+import { Route as AppUtilisateursRouteImport } from './routes/_app/utilisateurs'
+import { Route as OauthConsentRouteImport } from './routes/oauth.consent'
 import { Route as AppBibliothequeIndexRouteImport } from './routes/_app/bibliotheque/index'
-import { Route as AppUtilisateursUtilisateurRouteImport } from './routes/_app/utilisateurs/$utilisateur'
-import { Route as AppTravauxTravauxRouteImport } from './routes/_app/travaux/$travaux'
-import { Route as AppRelevesReleveRouteImport } from './routes/_app/releves/$releve'
-import { Route as AppPrestatairesPrestataireRouteImport } from './routes/_app/prestataires/$prestataire'
-import { Route as AppOrdresTravailOtIdRouteImport } from './routes/_app/ordres-travail/$otId'
-import { Route as AppLocalisationsSplatRouteImport } from './routes/_app/localisations/$'
-import { Route as AppGammesSplatRouteImport } from './routes/_app/gammes/$'
-import { Route as AppEvenementsEvenementRouteImport } from './routes/_app/evenements/$evenement'
-import { Route as AppEquipementsSplatRouteImport } from './routes/_app/equipements/$'
-import { Route as AppDemandesDemandeRouteImport } from './routes/_app/demandes/$demande'
 import { Route as AppBibliothequeSplatRouteImport } from './routes/_app/bibliotheque/$'
+import { Route as AppDemandesIndexRouteImport } from './routes/_app/demandes/index'
+import { Route as AppDemandesDemandeRouteImport } from './routes/_app/demandes/$demande'
+import { Route as AppEquipementsSplatRouteImport } from './routes/_app/equipements/$'
+import { Route as AppEvenementsIndexRouteImport } from './routes/_app/evenements/index'
+import { Route as AppEvenementsEvenementRouteImport } from './routes/_app/evenements/$evenement'
+import { Route as AppGammesSplatRouteImport } from './routes/_app/gammes/$'
+import { Route as AppInvestissementsIndexRouteImport } from './routes/_app/investissements/index'
+import { Route as AppLocalisationsSplatRouteImport } from './routes/_app/localisations/$'
+import { Route as AppOrdresTravailIndexRouteImport } from './routes/_app/ordres-travail/index'
+import { Route as AppOrdresTravailOtIdRouteImport } from './routes/_app/ordres-travail/$otId'
+import { Route as AppPrestatairesIndexRouteImport } from './routes/_app/prestataires/index'
+import { Route as AppPrestatairesPrestataireRouteImport } from './routes/_app/prestataires/$prestataire'
+import { Route as AppRelevesIndexRouteImport } from './routes/_app/releves/index'
+import { Route as AppRelevesReleveRouteImport } from './routes/_app/releves/$releve'
+import { Route as AppTravauxIndexRouteImport } from './routes/_app/travaux/index'
+import { Route as AppTravauxTravauxRouteImport } from './routes/_app/travaux/$travaux'
+import { Route as AppUtilisateursIndexRouteImport } from './routes/_app/utilisateurs/index'
+import { Route as AppUtilisateursUtilisateurRouteImport } from './routes/_app/utilisateurs/$utilisateur'
 import { Route as AppInvestissementsAnneeIndexRouteImport } from './routes/_app/investissements/$annee/index'
 import { Route as AppInvestissementsAnneeInvestissementRouteImport } from './routes/_app/investissements/$annee/$investissement'
 
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppRoute = AppRouteImport.update({
-  id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -67,84 +67,9 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
-const OauthConsentRoute = OauthConsentRouteImport.update({
-  id: '/oauth/consent',
-  path: '/oauth/consent',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppUtilisateursRoute = AppUtilisateursRouteImport.update({
-  id: '/utilisateurs',
-  path: '/utilisateurs',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppTravauxRoute = AppTravauxRouteImport.update({
-  id: '/travaux',
-  path: '/travaux',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppSitesRoute = AppSitesRouteImport.update({
-  id: '/sites',
-  path: '/sites',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppRelevesRoute = AppRelevesRouteImport.update({
-  id: '/releves',
-  path: '/releves',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppRegistreRoute = AppRegistreRouteImport.update({
-  id: '/registre',
-  path: '/registre',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppProfilRoute = AppProfilRouteImport.update({
-  id: '/profil',
-  path: '/profil',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppPrestatairesRoute = AppPrestatairesRouteImport.update({
-  id: '/prestataires',
-  path: '/prestataires',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppPlanningRoute = AppPlanningRouteImport.update({
-  id: '/planning',
-  path: '/planning',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppOrdresTravailRoute = AppOrdresTravailRouteImport.update({
-  id: '/ordres-travail',
-  path: '/ordres-travail',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppLocalisationsRoute = AppLocalisationsRouteImport.update({
-  id: '/localisations',
-  path: '/localisations',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppInvestissementsRoute = AppInvestissementsRouteImport.update({
-  id: '/investissements',
-  path: '/investissements',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppGammesRoute = AppGammesRouteImport.update({
-  id: '/gammes',
-  path: '/gammes',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppEvenementsRoute = AppEvenementsRouteImport.update({
-  id: '/evenements',
-  path: '/evenements',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppEquipementsRoute = AppEquipementsRouteImport.update({
-  id: '/equipements',
-  path: '/equipements',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppDocumentsRoute = AppDocumentsRouteImport.update({
-  id: '/documents',
-  path: '/documents',
+const AppBibliothequeRoute = AppBibliothequeRouteImport.update({
+  id: '/bibliotheque',
+  path: '/bibliotheque',
   getParentRoute: () => AppRoute,
 } as any)
 const AppDemandesRoute = AppDemandesRouteImport.update({
@@ -152,71 +77,150 @@ const AppDemandesRoute = AppDemandesRouteImport.update({
   path: '/demandes',
   getParentRoute: () => AppRoute,
 } as any)
-const AppBibliothequeRoute = AppBibliothequeRouteImport.update({
-  id: '/bibliotheque',
-  path: '/bibliotheque',
+const AppDocumentsRoute = AppDocumentsRouteImport.update({
+  id: '/documents',
+  path: '/documents',
   getParentRoute: () => AppRoute,
 } as any)
-const AppUtilisateursIndexRoute = AppUtilisateursIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AppUtilisateursRoute,
+const AppEquipementsRoute = AppEquipementsRouteImport.update({
+  id: '/equipements',
+  path: '/equipements',
+  getParentRoute: () => AppRoute,
 } as any)
-const AppTravauxIndexRoute = AppTravauxIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AppTravauxRoute,
+const AppEvenementsRoute = AppEvenementsRouteImport.update({
+  id: '/evenements',
+  path: '/evenements',
+  getParentRoute: () => AppRoute,
 } as any)
-const AppRelevesIndexRoute = AppRelevesIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AppRelevesRoute,
+const AppGammesRoute = AppGammesRouteImport.update({
+  id: '/gammes',
+  path: '/gammes',
+  getParentRoute: () => AppRoute,
 } as any)
-const AppPrestatairesIndexRoute = AppPrestatairesIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AppPrestatairesRoute,
+const AppInvestissementsRoute = AppInvestissementsRouteImport.update({
+  id: '/investissements',
+  path: '/investissements',
+  getParentRoute: () => AppRoute,
 } as any)
-const AppOrdresTravailIndexRoute = AppOrdresTravailIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AppOrdresTravailRoute,
+const AppLocalisationsRoute = AppLocalisationsRouteImport.update({
+  id: '/localisations',
+  path: '/localisations',
+  getParentRoute: () => AppRoute,
 } as any)
-const AppInvestissementsIndexRoute = AppInvestissementsIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AppInvestissementsRoute,
+const AppOrdresTravailRoute = AppOrdresTravailRouteImport.update({
+  id: '/ordres-travail',
+  path: '/ordres-travail',
+  getParentRoute: () => AppRoute,
 } as any)
-const AppEvenementsIndexRoute = AppEvenementsIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AppEvenementsRoute,
+const AppPlanningRoute = AppPlanningRouteImport.update({
+  id: '/planning',
+  path: '/planning',
+  getParentRoute: () => AppRoute,
 } as any)
-const AppDemandesIndexRoute = AppDemandesIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AppDemandesRoute,
+const AppPrestatairesRoute = AppPrestatairesRouteImport.update({
+  id: '/prestataires',
+  path: '/prestataires',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfilRoute = AppProfilRouteImport.update({
+  id: '/profil',
+  path: '/profil',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRegistreRoute = AppRegistreRouteImport.update({
+  id: '/registre',
+  path: '/registre',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRelevesRoute = AppRelevesRouteImport.update({
+  id: '/releves',
+  path: '/releves',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSitesRoute = AppSitesRouteImport.update({
+  id: '/sites',
+  path: '/sites',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTravauxRoute = AppTravauxRouteImport.update({
+  id: '/travaux',
+  path: '/travaux',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppUtilisateursRoute = AppUtilisateursRouteImport.update({
+  id: '/utilisateurs',
+  path: '/utilisateurs',
+  getParentRoute: () => AppRoute,
+} as any)
+const OauthConsentRoute = OauthConsentRouteImport.update({
+  id: '/oauth/consent',
+  path: '/oauth/consent',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AppBibliothequeIndexRoute = AppBibliothequeIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AppBibliothequeRoute,
 } as any)
-const AppUtilisateursUtilisateurRoute =
-  AppUtilisateursUtilisateurRouteImport.update({
-    id: '/$utilisateur',
-    path: '/$utilisateur',
-    getParentRoute: () => AppUtilisateursRoute,
-  } as any)
-const AppTravauxTravauxRoute = AppTravauxTravauxRouteImport.update({
-  id: '/$travaux',
-  path: '/$travaux',
-  getParentRoute: () => AppTravauxRoute,
+const AppBibliothequeSplatRoute = AppBibliothequeSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => AppBibliothequeRoute,
 } as any)
-const AppRelevesReleveRoute = AppRelevesReleveRouteImport.update({
-  id: '/$releve',
-  path: '/$releve',
-  getParentRoute: () => AppRelevesRoute,
+const AppDemandesIndexRoute = AppDemandesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppDemandesRoute,
+} as any)
+const AppDemandesDemandeRoute = AppDemandesDemandeRouteImport.update({
+  id: '/$demande',
+  path: '/$demande',
+  getParentRoute: () => AppDemandesRoute,
+} as any)
+const AppEquipementsSplatRoute = AppEquipementsSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => AppEquipementsRoute,
+} as any)
+const AppEvenementsIndexRoute = AppEvenementsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppEvenementsRoute,
+} as any)
+const AppEvenementsEvenementRoute = AppEvenementsEvenementRouteImport.update({
+  id: '/$evenement',
+  path: '/$evenement',
+  getParentRoute: () => AppEvenementsRoute,
+} as any)
+const AppGammesSplatRoute = AppGammesSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => AppGammesRoute,
+} as any)
+const AppInvestissementsIndexRoute = AppInvestissementsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppInvestissementsRoute,
+} as any)
+const AppLocalisationsSplatRoute = AppLocalisationsSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => AppLocalisationsRoute,
+} as any)
+const AppOrdresTravailIndexRoute = AppOrdresTravailIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppOrdresTravailRoute,
+} as any)
+const AppOrdresTravailOtIdRoute = AppOrdresTravailOtIdRouteImport.update({
+  id: '/$otId',
+  path: '/$otId',
+  getParentRoute: () => AppOrdresTravailRoute,
+} as any)
+const AppPrestatairesIndexRoute = AppPrestatairesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppPrestatairesRoute,
 } as any)
 const AppPrestatairesPrestataireRoute =
   AppPrestatairesPrestataireRouteImport.update({
@@ -224,41 +228,37 @@ const AppPrestatairesPrestataireRoute =
     path: '/$prestataire',
     getParentRoute: () => AppPrestatairesRoute,
   } as any)
-const AppOrdresTravailOtIdRoute = AppOrdresTravailOtIdRouteImport.update({
-  id: '/$otId',
-  path: '/$otId',
-  getParentRoute: () => AppOrdresTravailRoute,
+const AppRelevesIndexRoute = AppRelevesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppRelevesRoute,
 } as any)
-const AppLocalisationsSplatRoute = AppLocalisationsSplatRouteImport.update({
-  id: '/$',
-  path: '/$',
-  getParentRoute: () => AppLocalisationsRoute,
+const AppRelevesReleveRoute = AppRelevesReleveRouteImport.update({
+  id: '/$releve',
+  path: '/$releve',
+  getParentRoute: () => AppRelevesRoute,
 } as any)
-const AppGammesSplatRoute = AppGammesSplatRouteImport.update({
-  id: '/$',
-  path: '/$',
-  getParentRoute: () => AppGammesRoute,
+const AppTravauxIndexRoute = AppTravauxIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppTravauxRoute,
 } as any)
-const AppEvenementsEvenementRoute = AppEvenementsEvenementRouteImport.update({
-  id: '/$evenement',
-  path: '/$evenement',
-  getParentRoute: () => AppEvenementsRoute,
+const AppTravauxTravauxRoute = AppTravauxTravauxRouteImport.update({
+  id: '/$travaux',
+  path: '/$travaux',
+  getParentRoute: () => AppTravauxRoute,
 } as any)
-const AppEquipementsSplatRoute = AppEquipementsSplatRouteImport.update({
-  id: '/$',
-  path: '/$',
-  getParentRoute: () => AppEquipementsRoute,
+const AppUtilisateursIndexRoute = AppUtilisateursIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppUtilisateursRoute,
 } as any)
-const AppDemandesDemandeRoute = AppDemandesDemandeRouteImport.update({
-  id: '/$demande',
-  path: '/$demande',
-  getParentRoute: () => AppDemandesRoute,
-} as any)
-const AppBibliothequeSplatRoute = AppBibliothequeSplatRouteImport.update({
-  id: '/$',
-  path: '/$',
-  getParentRoute: () => AppBibliothequeRoute,
-} as any)
+const AppUtilisateursUtilisateurRoute =
+  AppUtilisateursUtilisateurRouteImport.update({
+    id: '/$utilisateur',
+    path: '/$utilisateur',
+    getParentRoute: () => AppUtilisateursRoute,
+  } as any)
 const AppInvestissementsAnneeIndexRoute =
   AppInvestissementsAnneeIndexRouteImport.update({
     id: '/$annee/',
@@ -532,18 +532,18 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_app': {
       id: '/_app'
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/': {
@@ -553,116 +553,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/oauth/consent': {
-      id: '/oauth/consent'
-      path: '/oauth/consent'
-      fullPath: '/oauth/consent'
-      preLoaderRoute: typeof OauthConsentRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_app/utilisateurs': {
-      id: '/_app/utilisateurs'
-      path: '/utilisateurs'
-      fullPath: '/utilisateurs'
-      preLoaderRoute: typeof AppUtilisateursRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/travaux': {
-      id: '/_app/travaux'
-      path: '/travaux'
-      fullPath: '/travaux'
-      preLoaderRoute: typeof AppTravauxRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/sites': {
-      id: '/_app/sites'
-      path: '/sites'
-      fullPath: '/sites'
-      preLoaderRoute: typeof AppSitesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/releves': {
-      id: '/_app/releves'
-      path: '/releves'
-      fullPath: '/releves'
-      preLoaderRoute: typeof AppRelevesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/registre': {
-      id: '/_app/registre'
-      path: '/registre'
-      fullPath: '/registre'
-      preLoaderRoute: typeof AppRegistreRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/profil': {
-      id: '/_app/profil'
-      path: '/profil'
-      fullPath: '/profil'
-      preLoaderRoute: typeof AppProfilRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/prestataires': {
-      id: '/_app/prestataires'
-      path: '/prestataires'
-      fullPath: '/prestataires'
-      preLoaderRoute: typeof AppPrestatairesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/planning': {
-      id: '/_app/planning'
-      path: '/planning'
-      fullPath: '/planning'
-      preLoaderRoute: typeof AppPlanningRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/ordres-travail': {
-      id: '/_app/ordres-travail'
-      path: '/ordres-travail'
-      fullPath: '/ordres-travail'
-      preLoaderRoute: typeof AppOrdresTravailRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/localisations': {
-      id: '/_app/localisations'
-      path: '/localisations'
-      fullPath: '/localisations'
-      preLoaderRoute: typeof AppLocalisationsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/investissements': {
-      id: '/_app/investissements'
-      path: '/investissements'
-      fullPath: '/investissements'
-      preLoaderRoute: typeof AppInvestissementsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/gammes': {
-      id: '/_app/gammes'
-      path: '/gammes'
-      fullPath: '/gammes'
-      preLoaderRoute: typeof AppGammesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/evenements': {
-      id: '/_app/evenements'
-      path: '/evenements'
-      fullPath: '/evenements'
-      preLoaderRoute: typeof AppEvenementsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/equipements': {
-      id: '/_app/equipements'
-      path: '/equipements'
-      fullPath: '/equipements'
-      preLoaderRoute: typeof AppEquipementsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/documents': {
-      id: '/_app/documents'
-      path: '/documents'
-      fullPath: '/documents'
-      preLoaderRoute: typeof AppDocumentsRouteImport
+    '/_app/bibliotheque': {
+      id: '/_app/bibliotheque'
+      path: '/bibliotheque'
+      fullPath: '/bibliotheque'
+      preLoaderRoute: typeof AppBibliothequeRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/demandes': {
@@ -672,68 +567,117 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDemandesRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/bibliotheque': {
-      id: '/_app/bibliotheque'
-      path: '/bibliotheque'
-      fullPath: '/bibliotheque'
-      preLoaderRoute: typeof AppBibliothequeRouteImport
+    '/_app/documents': {
+      id: '/_app/documents'
+      path: '/documents'
+      fullPath: '/documents'
+      preLoaderRoute: typeof AppDocumentsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/utilisateurs/': {
-      id: '/_app/utilisateurs/'
-      path: '/'
-      fullPath: '/utilisateurs/'
-      preLoaderRoute: typeof AppUtilisateursIndexRouteImport
-      parentRoute: typeof AppUtilisateursRoute
+    '/_app/equipements': {
+      id: '/_app/equipements'
+      path: '/equipements'
+      fullPath: '/equipements'
+      preLoaderRoute: typeof AppEquipementsRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/_app/travaux/': {
-      id: '/_app/travaux/'
-      path: '/'
-      fullPath: '/travaux/'
-      preLoaderRoute: typeof AppTravauxIndexRouteImport
-      parentRoute: typeof AppTravauxRoute
+    '/_app/evenements': {
+      id: '/_app/evenements'
+      path: '/evenements'
+      fullPath: '/evenements'
+      preLoaderRoute: typeof AppEvenementsRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/_app/releves/': {
-      id: '/_app/releves/'
-      path: '/'
-      fullPath: '/releves/'
-      preLoaderRoute: typeof AppRelevesIndexRouteImport
-      parentRoute: typeof AppRelevesRoute
+    '/_app/gammes': {
+      id: '/_app/gammes'
+      path: '/gammes'
+      fullPath: '/gammes'
+      preLoaderRoute: typeof AppGammesRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/_app/prestataires/': {
-      id: '/_app/prestataires/'
-      path: '/'
-      fullPath: '/prestataires/'
-      preLoaderRoute: typeof AppPrestatairesIndexRouteImport
-      parentRoute: typeof AppPrestatairesRoute
+    '/_app/investissements': {
+      id: '/_app/investissements'
+      path: '/investissements'
+      fullPath: '/investissements'
+      preLoaderRoute: typeof AppInvestissementsRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/_app/ordres-travail/': {
-      id: '/_app/ordres-travail/'
-      path: '/'
-      fullPath: '/ordres-travail/'
-      preLoaderRoute: typeof AppOrdresTravailIndexRouteImport
-      parentRoute: typeof AppOrdresTravailRoute
+    '/_app/localisations': {
+      id: '/_app/localisations'
+      path: '/localisations'
+      fullPath: '/localisations'
+      preLoaderRoute: typeof AppLocalisationsRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/_app/investissements/': {
-      id: '/_app/investissements/'
-      path: '/'
-      fullPath: '/investissements/'
-      preLoaderRoute: typeof AppInvestissementsIndexRouteImport
-      parentRoute: typeof AppInvestissementsRoute
+    '/_app/ordres-travail': {
+      id: '/_app/ordres-travail'
+      path: '/ordres-travail'
+      fullPath: '/ordres-travail'
+      preLoaderRoute: typeof AppOrdresTravailRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/_app/evenements/': {
-      id: '/_app/evenements/'
-      path: '/'
-      fullPath: '/evenements/'
-      preLoaderRoute: typeof AppEvenementsIndexRouteImport
-      parentRoute: typeof AppEvenementsRoute
+    '/_app/planning': {
+      id: '/_app/planning'
+      path: '/planning'
+      fullPath: '/planning'
+      preLoaderRoute: typeof AppPlanningRouteImport
+      parentRoute: typeof AppRoute
     }
-    '/_app/demandes/': {
-      id: '/_app/demandes/'
-      path: '/'
-      fullPath: '/demandes/'
-      preLoaderRoute: typeof AppDemandesIndexRouteImport
-      parentRoute: typeof AppDemandesRoute
+    '/_app/prestataires': {
+      id: '/_app/prestataires'
+      path: '/prestataires'
+      fullPath: '/prestataires'
+      preLoaderRoute: typeof AppPrestatairesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/profil': {
+      id: '/_app/profil'
+      path: '/profil'
+      fullPath: '/profil'
+      preLoaderRoute: typeof AppProfilRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/registre': {
+      id: '/_app/registre'
+      path: '/registre'
+      fullPath: '/registre'
+      preLoaderRoute: typeof AppRegistreRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/releves': {
+      id: '/_app/releves'
+      path: '/releves'
+      fullPath: '/releves'
+      preLoaderRoute: typeof AppRelevesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/sites': {
+      id: '/_app/sites'
+      path: '/sites'
+      fullPath: '/sites'
+      preLoaderRoute: typeof AppSitesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/travaux': {
+      id: '/_app/travaux'
+      path: '/travaux'
+      fullPath: '/travaux'
+      preLoaderRoute: typeof AppTravauxRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/utilisateurs': {
+      id: '/_app/utilisateurs'
+      path: '/utilisateurs'
+      fullPath: '/utilisateurs'
+      preLoaderRoute: typeof AppUtilisateursRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/oauth/consent': {
+      id: '/oauth/consent'
+      path: '/oauth/consent'
+      fullPath: '/oauth/consent'
+      preLoaderRoute: typeof OauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_app/bibliotheque/': {
       id: '/_app/bibliotheque/'
@@ -742,68 +686,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBibliothequeIndexRouteImport
       parentRoute: typeof AppBibliothequeRoute
     }
-    '/_app/utilisateurs/$utilisateur': {
-      id: '/_app/utilisateurs/$utilisateur'
-      path: '/$utilisateur'
-      fullPath: '/utilisateurs/$utilisateur'
-      preLoaderRoute: typeof AppUtilisateursUtilisateurRouteImport
-      parentRoute: typeof AppUtilisateursRoute
-    }
-    '/_app/travaux/$travaux': {
-      id: '/_app/travaux/$travaux'
-      path: '/$travaux'
-      fullPath: '/travaux/$travaux'
-      preLoaderRoute: typeof AppTravauxTravauxRouteImport
-      parentRoute: typeof AppTravauxRoute
-    }
-    '/_app/releves/$releve': {
-      id: '/_app/releves/$releve'
-      path: '/$releve'
-      fullPath: '/releves/$releve'
-      preLoaderRoute: typeof AppRelevesReleveRouteImport
-      parentRoute: typeof AppRelevesRoute
-    }
-    '/_app/prestataires/$prestataire': {
-      id: '/_app/prestataires/$prestataire'
-      path: '/$prestataire'
-      fullPath: '/prestataires/$prestataire'
-      preLoaderRoute: typeof AppPrestatairesPrestataireRouteImport
-      parentRoute: typeof AppPrestatairesRoute
-    }
-    '/_app/ordres-travail/$otId': {
-      id: '/_app/ordres-travail/$otId'
-      path: '/$otId'
-      fullPath: '/ordres-travail/$otId'
-      preLoaderRoute: typeof AppOrdresTravailOtIdRouteImport
-      parentRoute: typeof AppOrdresTravailRoute
-    }
-    '/_app/localisations/$': {
-      id: '/_app/localisations/$'
+    '/_app/bibliotheque/$': {
+      id: '/_app/bibliotheque/$'
       path: '/$'
-      fullPath: '/localisations/$'
-      preLoaderRoute: typeof AppLocalisationsSplatRouteImport
-      parentRoute: typeof AppLocalisationsRoute
+      fullPath: '/bibliotheque/$'
+      preLoaderRoute: typeof AppBibliothequeSplatRouteImport
+      parentRoute: typeof AppBibliothequeRoute
     }
-    '/_app/gammes/$': {
-      id: '/_app/gammes/$'
-      path: '/$'
-      fullPath: '/gammes/$'
-      preLoaderRoute: typeof AppGammesSplatRouteImport
-      parentRoute: typeof AppGammesRoute
-    }
-    '/_app/evenements/$evenement': {
-      id: '/_app/evenements/$evenement'
-      path: '/$evenement'
-      fullPath: '/evenements/$evenement'
-      preLoaderRoute: typeof AppEvenementsEvenementRouteImport
-      parentRoute: typeof AppEvenementsRoute
-    }
-    '/_app/equipements/$': {
-      id: '/_app/equipements/$'
-      path: '/$'
-      fullPath: '/equipements/$'
-      preLoaderRoute: typeof AppEquipementsSplatRouteImport
-      parentRoute: typeof AppEquipementsRoute
+    '/_app/demandes/': {
+      id: '/_app/demandes/'
+      path: '/'
+      fullPath: '/demandes/'
+      preLoaderRoute: typeof AppDemandesIndexRouteImport
+      parentRoute: typeof AppDemandesRoute
     }
     '/_app/demandes/$demande': {
       id: '/_app/demandes/$demande'
@@ -812,12 +707,117 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDemandesDemandeRouteImport
       parentRoute: typeof AppDemandesRoute
     }
-    '/_app/bibliotheque/$': {
-      id: '/_app/bibliotheque/$'
+    '/_app/equipements/$': {
+      id: '/_app/equipements/$'
       path: '/$'
-      fullPath: '/bibliotheque/$'
-      preLoaderRoute: typeof AppBibliothequeSplatRouteImport
-      parentRoute: typeof AppBibliothequeRoute
+      fullPath: '/equipements/$'
+      preLoaderRoute: typeof AppEquipementsSplatRouteImport
+      parentRoute: typeof AppEquipementsRoute
+    }
+    '/_app/evenements/': {
+      id: '/_app/evenements/'
+      path: '/'
+      fullPath: '/evenements/'
+      preLoaderRoute: typeof AppEvenementsIndexRouteImport
+      parentRoute: typeof AppEvenementsRoute
+    }
+    '/_app/evenements/$evenement': {
+      id: '/_app/evenements/$evenement'
+      path: '/$evenement'
+      fullPath: '/evenements/$evenement'
+      preLoaderRoute: typeof AppEvenementsEvenementRouteImport
+      parentRoute: typeof AppEvenementsRoute
+    }
+    '/_app/gammes/$': {
+      id: '/_app/gammes/$'
+      path: '/$'
+      fullPath: '/gammes/$'
+      preLoaderRoute: typeof AppGammesSplatRouteImport
+      parentRoute: typeof AppGammesRoute
+    }
+    '/_app/investissements/': {
+      id: '/_app/investissements/'
+      path: '/'
+      fullPath: '/investissements/'
+      preLoaderRoute: typeof AppInvestissementsIndexRouteImport
+      parentRoute: typeof AppInvestissementsRoute
+    }
+    '/_app/localisations/$': {
+      id: '/_app/localisations/$'
+      path: '/$'
+      fullPath: '/localisations/$'
+      preLoaderRoute: typeof AppLocalisationsSplatRouteImport
+      parentRoute: typeof AppLocalisationsRoute
+    }
+    '/_app/ordres-travail/': {
+      id: '/_app/ordres-travail/'
+      path: '/'
+      fullPath: '/ordres-travail/'
+      preLoaderRoute: typeof AppOrdresTravailIndexRouteImport
+      parentRoute: typeof AppOrdresTravailRoute
+    }
+    '/_app/ordres-travail/$otId': {
+      id: '/_app/ordres-travail/$otId'
+      path: '/$otId'
+      fullPath: '/ordres-travail/$otId'
+      preLoaderRoute: typeof AppOrdresTravailOtIdRouteImport
+      parentRoute: typeof AppOrdresTravailRoute
+    }
+    '/_app/prestataires/': {
+      id: '/_app/prestataires/'
+      path: '/'
+      fullPath: '/prestataires/'
+      preLoaderRoute: typeof AppPrestatairesIndexRouteImport
+      parentRoute: typeof AppPrestatairesRoute
+    }
+    '/_app/prestataires/$prestataire': {
+      id: '/_app/prestataires/$prestataire'
+      path: '/$prestataire'
+      fullPath: '/prestataires/$prestataire'
+      preLoaderRoute: typeof AppPrestatairesPrestataireRouteImport
+      parentRoute: typeof AppPrestatairesRoute
+    }
+    '/_app/releves/': {
+      id: '/_app/releves/'
+      path: '/'
+      fullPath: '/releves/'
+      preLoaderRoute: typeof AppRelevesIndexRouteImport
+      parentRoute: typeof AppRelevesRoute
+    }
+    '/_app/releves/$releve': {
+      id: '/_app/releves/$releve'
+      path: '/$releve'
+      fullPath: '/releves/$releve'
+      preLoaderRoute: typeof AppRelevesReleveRouteImport
+      parentRoute: typeof AppRelevesRoute
+    }
+    '/_app/travaux/': {
+      id: '/_app/travaux/'
+      path: '/'
+      fullPath: '/travaux/'
+      preLoaderRoute: typeof AppTravauxIndexRouteImport
+      parentRoute: typeof AppTravauxRoute
+    }
+    '/_app/travaux/$travaux': {
+      id: '/_app/travaux/$travaux'
+      path: '/$travaux'
+      fullPath: '/travaux/$travaux'
+      preLoaderRoute: typeof AppTravauxTravauxRouteImport
+      parentRoute: typeof AppTravauxRoute
+    }
+    '/_app/utilisateurs/': {
+      id: '/_app/utilisateurs/'
+      path: '/'
+      fullPath: '/utilisateurs/'
+      preLoaderRoute: typeof AppUtilisateursIndexRouteImport
+      parentRoute: typeof AppUtilisateursRoute
+    }
+    '/_app/utilisateurs/$utilisateur': {
+      id: '/_app/utilisateurs/$utilisateur'
+      path: '/$utilisateur'
+      fullPath: '/utilisateurs/$utilisateur'
+      preLoaderRoute: typeof AppUtilisateursUtilisateurRouteImport
+      parentRoute: typeof AppUtilisateursRoute
     }
     '/_app/investissements/$annee/': {
       id: '/_app/investissements/$annee/'
