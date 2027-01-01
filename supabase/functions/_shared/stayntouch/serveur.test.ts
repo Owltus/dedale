@@ -1,6 +1,6 @@
 import { assertEquals } from 'jsr:@std/assert@1'
 import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2'
-import { type Connexion, jourParis, lireAdresse, lireChambres, masquer } from './serveur.ts'
+import { type Connexion, lireAdresse, lireChambres, masquer } from './serveur.ts'
 
 // Tout est FABRIQUÉ (dépôt public) : site, hôtel, compte et jetons fictifs.
 const SITE = '11111111-1111-4111-8111-111111111111'
@@ -74,10 +74,6 @@ Deno.test('lireAdresse : adresse de l’application → API de la région + hôt
 
 Deno.test('masquer : on reconnaît le compte sans l’afficher', () => {
   assertEquals(masquer('prenom@exemple.fr'), 'p…@exemple.fr')
-})
-
-Deno.test('jourParis : date civile à Paris (minuit passé à Paris, pas encore en UTC)', () => {
-  assertEquals(jourParis(new Date('2030-01-15T23:30:00Z')), '2030-01-16')
 })
 
 Deno.test('lecture : jetons rangés → chambres lues, jeton renouvelé RANGÉ, aucune donnée client', async () => {

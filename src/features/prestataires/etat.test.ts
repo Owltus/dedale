@@ -1754,8 +1754,8 @@ describe('texteContrat — tacite reconduction', () => {
   it('annonce le rang du cycle courant et la fenêtre à venir', () => {
     // ORACLE : contrat annuel démarré le 01/01/2025 → 1er cycle du 01/01/2025
     // au 31/12/2025 (veille de la reconduction du 01/01/2026), 2e cycle du
-    // 01/01/2026 au 31/12/2026. La fenêtre de 30 jours se referme avec le
-    // cycle et s'ouvre 29 jours plus tôt : du 02/12 au 31/12 inclus.
+    // 01/01/2026 au 31/12/2026. La fenêtre de 30 jours se referme 30 jours
+    // de préavis avant la reconduction (décision PO) : du 02/11 au 02/12 inclus.
     const c = contratTacite('2025-01-01', 12)
     const t1 = texteContrat(c, '2025-06-15')
     expect(t1).toContain(
@@ -1763,26 +1763,44 @@ describe('texteContrat — tacite reconduction', () => {
     )
     expect(t1).toContain('entre dans son 1er cycle.')
     expect(t1).toContain(
-      'Pour résilier, il faudra attendre la fenêtre du 2 décembre 2025 au 31 décembre 2025, avec un préavis de 30 jours.',
+      'Pour résilier, il faudra attendre la fenêtre du 2 novembre 2025 au 2 décembre 2025, avec un préavis de 30 jours.',
     )
     const t2 = texteContrat(c, '2026-06-15')
     expect(t2).toContain('entre dans son 2e cycle.')
     expect(t2).toContain(
-      'Pour résilier, il faudra attendre la fenêtre du 2 décembre 2026 au 31 décembre 2026, avec un préavis de 30 jours.',
+      'Pour résilier, il faudra attendre la fenêtre du 2 novembre 2026 au 2 décembre 2026, avec un préavis de 30 jours.',
     )
   })
 
   it('annonce la fenêtre OUVERTE sur ses bornes, incluses', () => {
-    // ORACLE : mêmes bornes que ci-dessus (02/12 → 31/12/2025). Le premier et
+    // ORACLE : mêmes bornes que ci-dessus (02/11 → 02/12/2025). Le premier et
     // le dernier jour comptent : les exclure ferait rater la résiliation pour
     // un an. La veille, la fenêtre n'est pas encore ouverte.
     const c = contratTacite('2025-01-01', 12)
     const ouverture =
-      'La fenêtre de résiliation est actuellement ouverte, du 2 décembre 2025 au 31 décembre 2025.'
-    expect(texteContrat(c, '2025-12-01')).not.toContain('actuellement ouverte')
+      'La fenêtre de résiliation est actuellement ouverte, du 2 novembre 2025 au 2 décembre 2025.'
+    expect(texteContrat(c, '2025-11-01')).not.toContain('actuellement ouverte')
+    expect(texteContrat(c, '2025-11-02')).toContain(ouverture)
+    expect(texteContrat(c, '2025-11-20')).toContain(ouverture)
     expect(texteContrat(c, '2025-12-02')).toContain(ouverture)
-    expect(texteContrat(c, '2025-12-20')).toContain(ouverture)
-    expect(texteContrat(c, '2025-12-31')).toContain(ouverture)
+  })
+
+  it('passé la fermeture, annonce la fenêtre du cycle SUIVANT', () => {
+    // ORACLE : le 03/12/2025, le préavis de 30 jours ne tient plus avant le
+    // 01/01/2026 ; la prochaine occasion précède la reconduction du 01/01/2027.
+    const t = texteContrat(contratTacite('2025-01-01', 12), '2025-12-03')
+    expect(t).toContain('du 2 novembre 2026 au 2 décembre 2026')
+    expect(t).not.toContain('à tout moment')
+  })
+
+  it('une résiliation future laisse le contrat actif, texte compris', () => {
+    const c = contratTacite('2025-01-01', 12, {
+      date_resiliation: '2027-12-31',
+    })
+    expect(texteContrat(c, '2027-01-01')).toBe(
+      'La résiliation de ce contrat est enregistrée et prendra effet le 31 décembre 2027. Il reste actif jusque-là.',
+    )
+    expect(texteContrat(c, '2027-12-31')).toContain('a été résilié le')
   })
 
   it('sans fenêtre de résiliation, renvoie au seul préavis', () => {
@@ -1994,14 +2012,14 @@ describe('non-régression — arithmétique des contrats de production', () => {
     // ORACLE : contrat annuel ancré au 01/01/2022, lu le 15/06/2026. Il est
     // dans son 5e cycle (quatre reconductions passées : 2023, 2024, 2025, 2026),
     // actif depuis 4 ans et 5 mois (1 626 jours → round(1 626 / 30,44) = 53 mois
-    // = 4 ans et 5 mois), et sa fenêtre de 30 jours se referme la veille de la
-    // reconduction du 01/01/2027, donc du 02/12 au 31/12/2026.
+    // = 4 ans et 5 mois), et sa fenêtre de 30 jours se referme 30 jours de
+    // préavis avant la reconduction du 01/01/2027 : du 02/11 au 02/12/2026.
     expect(ecartJoursOracle('2026-06-15', '2022-01-01')).toBe(1626)
     expect(texteContrat(contratTacite('2022-01-01', 12), '2026-06-15')).toBe(
       'Ce contrat se renouvelle automatiquement tous les 12 mois. ' +
         'Il est actif depuis 4 ans et 5 mois et entre dans son 5e cycle. ' +
-        'Pour résilier, il faudra attendre la fenêtre du 2 décembre 2026 ' +
-        'au 31 décembre 2026, avec un préavis de 30 jours.',
+        'Pour résilier, il faudra attendre la fenêtre du 2 novembre 2026 ' +
+        'au 2 décembre 2026, avec un préavis de 30 jours.',
     )
   })
 })

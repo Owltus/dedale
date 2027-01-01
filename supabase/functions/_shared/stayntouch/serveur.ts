@@ -13,6 +13,7 @@
  *   - code demandé (2FA / SSO) → arrêt, état « code_requis », le PO décide ;
  *   - les jetons TOURNENT : ils sont rangés après chaque passage, même en erreur.
  */
+import { jourParis } from '../date.ts'
 import { createClient, type SupabaseClient } from 'jsr:@supabase/supabase-js@2'
 import { type Acces, accesChambre, type ChambreBrute } from './acces.ts'
 import { type Jetons, SessionExpiree, StayNTouch } from './client.ts'
@@ -184,11 +185,6 @@ async function connecterParMotDePasse(sb: SupabaseClient, c: Connexion, st: Stay
   if (r.etat === 'code_requis') return { etat: 'code_requis', message: r.message }
   if (r.etat === 'refuse') return { etat: 'erreur', message: r.message }
   return null
-}
-
-/** Jour civil à Paris (AAAA-MM-JJ), si le jour hôtelier est illisible. */
-export function jourParis(d = new Date()): string {
-  return new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(d)
 }
 
 export type Lecture = { issue: Issue; chambres: { brut: ChambreBrute; acces: Acces }[]; jour: string }

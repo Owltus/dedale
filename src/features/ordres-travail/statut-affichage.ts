@@ -2,7 +2,13 @@ import type { StatusTone } from '@/components/common/status-badge'
 import { libelleStatutOt, statutOtTone } from './schemas'
 // Dates nues locales (`date_prevue` = `YYYY-MM-DD`) : on raisonne en jours entiers,
 // sans fuseau. Source unique des primitives de date → cf. `@/lib/date`.
-import { JOUR_MS, lundiDeLaSemaine, minuit, parseDateLocale } from '@/lib/date'
+import {
+  ajouterJours,
+  JOUR_MS,
+  lundiDeLaSemaine,
+  minuit,
+  parseDateLocale,
+} from '@/lib/date'
 
 /**
  * Niveau d'URGENCE d'un OT, ORDONNÉ du plus urgent (0) au moins urgent (4). C'est la
@@ -131,8 +137,8 @@ export function statutAffichageOt(params: {
 
   // Libellé = proximité CALENDAIRE réelle : d'abord par semaine ISO, puis par seuils.
   const lundiCourant = lundiDeLaSemaine(today)
-  const lundiProchain = new Date(lundiCourant.getTime() + 7 * JOUR_MS)
-  const lundiDans2 = new Date(lundiCourant.getTime() + 14 * JOUR_MS)
+  const lundiProchain = ajouterJours(lundiCourant, 7)
+  const lundiDans2 = ajouterJours(lundiCourant, 14)
   const t = cible.getTime()
 
   // En retard = date passée (avant le lundi courant) : MÊME fait que `niveauUrgenceOt`

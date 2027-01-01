@@ -789,8 +789,8 @@ describe('reperesEtiquettesColonnes', () => {
           (l) => l.date as string,
         )
         const periode = (d: string) => {
-          const logique = dateLogique(parseLocal(d))
-          return debutAbsolu(logique.getFullYear(), logique.getMonth(), g)
+          const reelle = parseLocal(d)
+          return debutAbsolu(reelle.getFullYear(), reelle.getMonth(), g)
         }
         const attendues = [...new Set(dates.map(periode))]
         const ticks = reperesEtiquettesColonnes(dates, g, 10_000)
@@ -810,6 +810,22 @@ describe('reperesEtiquettesColonnes', () => {
     )
   })
 
+  it('n’écrit jamais deux fois le même mois ou la même année', () => {
+    const libelles = (dates: string[], g: 'mois' | 'annee') =>
+      reperesEtiquettesColonnes(dates, g, 100).map((d) =>
+        labelRepere(parseLocal(d).getTime(), g),
+      )
+    expect(
+      libelles(['2026-11-30', '2027-01-04', '2027-01-29'], 'mois'),
+    ).toHaveLength(2)
+    expect(
+      libelles(
+        ['2024-01-04', '2024-06-30', '2025-06-30', '2026-06-30', '2027-01-01'],
+        'annee',
+      ),
+    ).toEqual(['2024', '2025', '2026', '2027'])
+  })
+
   it('pose au plus une étiquette par période de calendrier', () => {
     // ORACLE : l'axe affiche une étiquette PAR période (mois/trimestre/année) ;
     // deux étiquettes pour la même période feraient croire à deux périodes.
@@ -822,7 +838,7 @@ describe('reperesEtiquettesColonnes', () => {
         )
         const ticks = reperesEtiquettesColonnes(dates, g, 1000)
         const periodes = ticks.map((t) => {
-          const d = debutPeriode(dateLogique(new Date(`${t}T00:00:00`)), g)
+          const d = debutPeriode(new Date(`${t}T00:00:00`), g)
           return `${String(d.getFullYear())}-${String(d.getMonth())}`
         })
         expect(new Set(periodes).size).toBe(periodes.length)

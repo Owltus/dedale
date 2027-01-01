@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { prochaineDateOt } from '@/features/gammes/prochaine-date'
 import type { PlanningOt } from '@/features/planning/grille'
+import { isoLocale } from '@/lib/date'
 import {
   construireBandes,
   regrouperParMois,
@@ -127,9 +129,30 @@ describe('construireBandes (frise des obligations)', () => {
       jalon('2026-11-30', 'programme'),
     ])
     expect(mois.map((x) => [x.debut, x.etat, x.jalons.length])).toEqual([
-      ['2026-11-01', 'programme', 3],
-      ['2026-12-01', 'planifie', 1],
+      // Lundi 30/11/2026 : son jeudi est le 03/12, la semaine est de décembre.
+      ['2026-11-01', 'estime', 2],
+      ['2026-12-01', 'programme', 2],
     ])
+  })
+
+  it('une gamme mensuelle compte un passage par mois, passage d’année compris', () => {
+    const jalons: Jalon[] = []
+    let d: Date | null = new Date(2025, 10, 3)
+    for (let i = 0; i < 18 && d; i++) {
+      jalons.push({
+        cle: String(i),
+        gammeId: 'g',
+        gammeNom: 'g',
+        date: isoLocale(d),
+        etat: 'estime',
+        otId: null,
+      })
+      d = prochaineDateOt(d, 30)
+    }
+    const mois = regrouperParMois(jalons)
+    expect(mois).toHaveLength(18)
+    expect(mois.every((m) => m.jalons.length === 1)).toBe(true)
+    expect(mois[2]!.debut).toBe('2026-01-01')
   })
 })
 

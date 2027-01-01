@@ -3,6 +3,7 @@
 
 import { z } from 'npm:zod@3.23.8'
 import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2'
+import { jourParis } from '../_shared/date.ts'
 
 export type Contexte = { supabase: SupabaseClient; userId: string }
 export type Resultat = { content: { type: 'text'; text: string }[]; isError?: boolean }
@@ -28,10 +29,13 @@ export const date = z
     return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(s)
   }, 'Cette date n’existe pas')
 
-/** « 18/11/2026 (S47) » — semaine ISO 8601, comme partout dans Dédale. */
+const HORODATAGE = /T.*(Z|[+-]\d{2}(:?\d{2})?)$/
+
+/** « 18/11/2026 (S47) » — semaine ISO 8601, comme partout dans Dédale. Un horodatage est lu au jour de Paris. */
 export function dateFr(iso: string | null | undefined): string | null {
   if (!iso) return null
-  const [a, m, j] = iso.slice(0, 10).split('-').map(Number)
+  const jourCivil = HORODATAGE.test(iso) ? jourParis(new Date(iso)) : iso.slice(0, 10)
+  const [a, m, j] = jourCivil.split('-').map(Number)
   const d = new Date(Date.UTC(a, m - 1, j))
   const jour = (d.getUTCDay() + 6) % 7
   d.setUTCDate(d.getUTCDate() - jour + 3)
@@ -72,7 +76,7 @@ export function nettoyer(texte: string | undefined): string | undefined {
   return t.length ? t : undefined
 }
 
-export function jourIso(d: Date) {
+function jourIso(d: Date) {
   return d.toISOString().slice(0, 10)
 }
 
@@ -82,8 +86,16 @@ export function ajouterJours(iso: string, jours: number) {
   return jourIso(d)
 }
 
-export function enRetard(ot: { statut: string; date_prevue: string; tolerance_jours: number | null }) {
-  return OT_OUVERTS.includes(ot.statut) && ajouterJours(ot.date_prevue, ot.tolerance_jours ?? 0) < jourIso(new Date())
+export function enRetard(
+  ot: { statut: string; date_prevue: string; tolerance_jours: number | null },
+  maintenant = new Date(),
+) {
+  return OT_OUVERTS.includes(ot.statut) && ajouterJours(ot.date_prevue, ot.tolerance_jours ?? 0) < jourParis(maintenant)
+}
+
+/** Budget qu'on prépare : l'an prochain (miroir de `anneeBudgetEnPreparation` du front). */
+export function anneeBudgetEnPreparation(maintenant = new Date()): number {
+  return Number(jourParis(maintenant).slice(0, 4)) + 1
 }
 
 export async function mesSites(ctx: Contexte) {

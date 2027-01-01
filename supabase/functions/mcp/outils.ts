@@ -7,16 +7,17 @@
 //   - jamais de chemin de stockage ni de contenu de fichier : au plus le nom ;
 //   - textes de recherche nettoyés avant d'entrer dans un filtre PostgREST.
 
+import { jourParis } from '../_shared/date.ts'
 import { avecRegles } from './consignes.ts'
 import { z } from 'npm:zod@3.23.8'
 import {
   ajouterJours,
+  anneeBudgetEnPreparation,
   type Contexte,
   date,
   dateFr,
   enRetard,
   ErreurOutil,
-  jourIso,
   LECTURE,
   limite,
   mesSites,
@@ -195,7 +196,7 @@ const OUTILS_INTERNES: Outil[] = [
       )
       if (a.en_retard || a.statut === 'ouverts') q = q.in('statut', OT_OUVERTS)
       else if (a.statut !== 'tous') q = q.eq('statut', a.statut)
-      if (a.en_retard) q = q.lt('date_prevue', jourIso(new Date()))
+      if (a.en_retard) q = q.lt('date_prevue', jourParis())
       if (a.du) q = q.gte('date_prevue', a.du)
       if (a.au) q = q.lte('date_prevue', a.au)
       const texte = nettoyer(a.recherche)
@@ -207,7 +208,7 @@ const OUTILS_INTERNES: Outil[] = [
         // Le retard dépend de la tolérance de chaque OT : filtré ici.
         const { data, error } = await q.limit(2000)
         if (error) throw error
-        const tous = (data as OtLigne[]).filter(enRetard)
+        const tous = (data as OtLigne[]).filter((ot) => enRetard(ot))
         const debut = (a.page - 1) * a.limite
         return {
           total: tous.length,
@@ -689,7 +690,7 @@ const OUTILS_INTERNES: Outil[] = [
     schema: z.object({ annee: z.number().int().min(2000).max(2100).optional(), site }).strict(),
     run: async (a: { annee?: number; site?: string }, ctx) => {
       const sites = await sitesCibles(ctx, a.site)
-      const annee = a.annee ?? new Date().getFullYear() + 1
+      const annee = a.annee ?? anneeBudgetEnPreparation()
       const { data, error } = await ctx.supabase.from('investissements')
         .select(
           'libelle, description, statut_capex_id, refus_niveau, date_demande, date_prevalidation, date_validation, date_cloture, date_arret, motif_arret, bilan, site_id, statuts_capex(nom), investissements_devis(fournisseur, objet, montant_ht, retenu)',

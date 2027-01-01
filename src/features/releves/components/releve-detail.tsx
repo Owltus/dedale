@@ -135,7 +135,7 @@ export function ReleveDetail({
         ]}
       />
 
-      {groupes.length === 0 ? (
+      {series.every((s) => s.points.length === 0) ? (
         <EmptyState
           icon={Gauge}
           title="Aucun relevé sur cette période"

@@ -3732,11 +3732,12 @@ ALTER TABLE gammes_equipements  ENABLE ROW LEVEL SECURITY;
 -- Porte le bloc CASE du legacy (creation_ot_complet, schema.sql 1637-1689) dans
 -- une fonction PL/pgSQL nommée, testable et réutilisable.
 --
--- Règles (inchangées du legacy, type_contrat_id = 2 = tacite) :
+-- Règles (legacy, type_contrat_id = 2 = tacite ; validité À LA DATE PRÉVUE depuis 202) :
 --   1. Si le prestataire demandé est l'interne → on garde l'interne (pas de contrat requis)
 --   2. Si la gamme est contractualisée (≥1 ligne dans contrats_gammes) :
 --        chercher un contrat actif liant la gamme au prestataire demandé à la date prévue
---        contrat actif = est_archive=false AND date_resiliation IS NULL
+--        contrat actif = (est_archive=false OU son avenant commence après date_prevue)
+--                        AND (date_resiliation IS NULL OR date_resiliation > date_prevue)
 --                        AND date_debut <= date_prevue
 --                        AND (date_fin IS NULL OR date_fin >= date_prevue OR type_contrat_id=2 tacite)
 --   3. Sinon : chercher tout contrat actif du prestataire (couvrant la date)
@@ -3807,8 +3808,15 @@ BEGIN
                     OR c.date_fin >= p_date_prevue
                     OR c.type_contrat_id = 2          -- tacite : valide tant que non résilié
                )
-               AND c.date_resiliation IS NULL
-               AND c.est_archive = false
+               AND (c.date_resiliation IS NULL OR c.date_resiliation > p_date_prevue)
+               AND (
+                    c.est_archive = false
+                    OR EXISTS (                       -- avenant pas encore commencé
+                        SELECT 1 FROM public.contrats a
+                         WHERE a.contrat_parent_id = c.id
+                           AND a.date_debut > p_date_prevue
+                    )
+               )
         ) INTO v_valide;
     ELSE
         -- Cas 3 : gamme non contractualisée → contrat global actif du prestataire
@@ -3822,8 +3830,15 @@ BEGIN
                     OR c.date_fin >= p_date_prevue
                     OR c.type_contrat_id = 2          -- tacite
                )
-               AND c.date_resiliation IS NULL
-               AND c.est_archive = false
+               AND (c.date_resiliation IS NULL OR c.date_resiliation > p_date_prevue)
+               AND (
+                    c.est_archive = false
+                    OR EXISTS (                       -- avenant pas encore commencé
+                        SELECT 1 FROM public.contrats a
+                         WHERE a.contrat_parent_id = c.id
+                           AND a.date_debut > p_date_prevue
+                    )
+               )
         ) INTO v_valide;
     END IF;
 
@@ -3836,7 +3851,7 @@ END;
 $$;
 
 COMMENT ON FUNCTION public.resolve_prestataire_effectif(UUID, UUID, DATE) IS
-    'Résout le prestataire effectif d''un OT à partir du prestataire demandé, de la gamme et de la date prévue. Bascule sur le prestataire interne si aucun contrat valide ne couvre l''intervention. Type 2 = tacite (valide tant que non résilié). Utilisée à la création d''OT (snapshot figé), au planning prévisionnel et aux rapports d''engagement.';
+    'Résout le prestataire effectif d''un OT à partir du prestataire demandé, de la gamme et de la date prévue. Bascule sur le prestataire interne si aucun contrat valide ne couvre l''intervention. 202 : un contrat résilié pour plus tard, ou remplacé par un avenant pas encore commencé, reste valable jusque-là. Type 2 = tacite (valide tant que non résilié). Utilisée à la création d''OT (snapshot figé), au planning prévisionnel et aux rapports d''engagement.';
 
 
 -- ╔═════════════════════════════════════════════════════════════════════════╗
@@ -4514,7 +4529,7 @@ CREATE TABLE demandes_intervention (
 
     -- Constat
     constat         TEXT NOT NULL CHECK (length(trim(constat)) > 0),
-    date_constat    DATE NOT NULL DEFAULT current_date,
+    date_constat    DATE NOT NULL DEFAULT (now() AT TIME ZONE 'Europe/Paris')::date,
 
     -- Note de clôture (obligatoire si statut = Clôturé, contrôle par trigger)
     description_resolution  TEXT,
@@ -4613,7 +4628,7 @@ CREATE TABLE interventions_travaux (
     description         TEXT,
 
     -- Calendrier (date_demande = date de création ; date_fin posée à la clôture)
-    date_demande        DATE NOT NULL DEFAULT current_date,
+    date_demande        DATE NOT NULL DEFAULT (now() AT TIME ZONE 'Europe/Paris')::date,
     date_fin            DATE,
 
     -- Clôture (compte-rendu obligatoire au passage Terminé, contrôle par trigger).
@@ -4717,12 +4732,12 @@ CREATE TABLE investissements (
     -- sur chaque devis (investissements_devis, 147) ; le montant d'un projet
     -- est celui de ses devis retenus.
 
-    date_demande      DATE NOT NULL DEFAULT current_date,
+    date_demande      DATE NOT NULL DEFAULT (now() AT TIME ZONE 'Europe/Paris')::date,
 
     -- 138 : année de budget à laquelle le dossier est rattaché (choisie, pas
     -- déduite de la date de demande). Reporter = +1.
     -- Budget en PRÉPARATION = année suivante (140) : en 2026, on fait 2027.
-    annee_budget      SMALLINT NOT NULL DEFAULT ((EXTRACT(YEAR FROM CURRENT_DATE))::SMALLINT + 1)
+    annee_budget      SMALLINT NOT NULL DEFAULT ((EXTRACT(YEAR FROM (now() AT TIME ZONE 'Europe/Paris')))::SMALLINT + 1)
                       CONSTRAINT investissements_annee_budget_check
                       CHECK (annee_budget BETWEEN 2000 AND 2100),
 
@@ -5759,7 +5774,7 @@ CREATE TABLE evenements (
     statut_evenement_id SMALLINT NOT NULL DEFAULT 1 REFERENCES statuts_evenements(id),
     titre             TEXT NOT NULL CHECK (length(trim(titre)) > 0),
     description       TEXT,
-    date_evenement    DATE NOT NULL DEFAULT current_date,
+    date_evenement    DATE NOT NULL DEFAULT (now() AT TIME ZONE 'Europe/Paris')::date,
     -- Où cela s'est produit : 086 avait déplacé local_id/equipement_id vers la
     -- table enfant evenements_lieux (0..N) ; 098 les réintroduit ICI comme lieu
     -- PRINCIPAL, facultatif et indépendant de toute tâche (remplace 095/
@@ -6744,7 +6759,8 @@ BEGIN
     -- (date_resolution). Écrasement systématique → une re-clôture après
     -- réouverture porte la date courante, pas l'ancienne.
     NEW.resolved_by     := (SELECT auth.uid());
-    NEW.date_resolution := current_date;
+    -- 201 : jour de Paris (la base est en UTC, encore la veille juste après minuit).
+    NEW.date_resolution := (now() AT TIME ZONE 'Europe/Paris')::date;
     RETURN NEW;
 END;
 $$;
@@ -6755,7 +6771,7 @@ CREATE TRIGGER trg_di_set_resolved_by
     WHEN (NEW.statut_di_id = 3 AND OLD.statut_di_id IS DISTINCT FROM 3)
     EXECUTE FUNCTION public.set_di_resolved_by();
 COMMENT ON FUNCTION public.set_di_resolved_by() IS
-    'Peuple resolved_by = (SELECT auth.uid()) et date_resolution = current_date à la clôture (statut DI -> Clôturé id=3). Valeurs forcées serveur. Équivalent set_ot_closed_by.';
+    'Peuple resolved_by = (SELECT auth.uid()) et date_resolution = jour de Paris (201) à la clôture (statut DI -> Clôturé id=3). Valeurs forcées serveur. Équivalent set_ot_closed_by.';
 
 -- Réouverture : on QUITTE Clôturé (3 → Ouvert 1 ou En cours 2) → la DI n'est plus
 -- close, on efface qui/quand de la clôture (resolved_by + date_resolution). La
@@ -8165,8 +8181,14 @@ BEGIN
     -- partagent les mêmes ids depuis 085/086. verrouille (094) et lieu
     -- principal (098) transférés à l'identique ; taches_activees (095)
     -- retirée en 100, plus rien à transférer à sa place.
-    INSERT INTO public.interventions_travaux (site_id, created_by, titre, description, statut_travaux_id, verrouille, local_id, equipement_id)
-    VALUES (v_evenement.site_id, (SELECT auth.uid()), v_evenement.titre, v_evenement.description, v_evenement.statut_evenement_id, v_evenement.verrouille, v_evenement.local_id, v_evenement.equipement_id)
+    -- 201 : date d'origine et clôture (date, compte-rendu, auteur) suivent aussi.
+    INSERT INTO public.interventions_travaux
+        (site_id, created_by, titre, description, statut_travaux_id, verrouille, local_id, equipement_id,
+         date_demande, date_fin, compte_rendu, cloture_by)
+    VALUES
+        (v_evenement.site_id, (SELECT auth.uid()), v_evenement.titre, v_evenement.description,
+         v_evenement.statut_evenement_id, v_evenement.verrouille, v_evenement.local_id, v_evenement.equipement_id,
+         v_evenement.date_evenement, v_evenement.date_cloture, v_evenement.compte_rendu, v_evenement.cloture_by)
     RETURNING id INTO v_nouveau_id;
 
     -- TOUTES les tâches transférées (087), libellé/commentaire/date INCLUS (092/093).
@@ -8196,7 +8218,7 @@ END;
 $$;
 
 COMMENT ON FUNCTION public.convertir_evenement_en_travaux(UUID) IS
-    '100 : convertit un Événement en Travaux (copie + suppression source). Transfert INTÉGRAL des tâches — libellé, commentaire, date, statut INCLUS —, du verrouillage, du lieu principal (098), et des documents (fiche entière + documents par tâche, réattribués à leur nouvelle tâche). SECURITY INVOKER.';
+    '100, 201 : convertit un Événement en Travaux (copie + suppression source). Dates et clôture conservées (201). Transfert INTÉGRAL des tâches — libellé, commentaire, date, statut INCLUS —, du verrouillage, du lieu principal (098), et des documents (fiche entière + documents par tâche, réattribués à leur nouvelle tâche). SECURITY INVOKER.';
 
 CREATE OR REPLACE FUNCTION public.convertir_travaux_en_evenement(p_travaux_id UUID)
 RETURNS UUID
@@ -8213,8 +8235,18 @@ BEGIN
         RAISE EXCEPTION 'Travaux introuvable ou hors de votre périmètre';
     END IF;
 
-    INSERT INTO public.evenements (site_id, created_by, titre, description, statut_evenement_id, verrouille, local_id, equipement_id)
-    VALUES (v_travaux.site_id, (SELECT auth.uid()), v_travaux.titre, v_travaux.description, v_travaux.statut_travaux_id, v_travaux.verrouille, v_travaux.local_id, v_travaux.equipement_id)
+    -- 201 : date d'origine et clôture suivent aussi. Les travaux admettent une fin
+    -- antérieure à la demande, pas les événements (evenements_dates_coherentes) :
+    -- la clôture est alors ramenée à la date de la fiche.
+    INSERT INTO public.evenements
+        (site_id, created_by, titre, description, statut_evenement_id, verrouille, local_id, equipement_id,
+         date_evenement, date_cloture, compte_rendu, cloture_by)
+    VALUES
+        (v_travaux.site_id, (SELECT auth.uid()), v_travaux.titre, v_travaux.description,
+         v_travaux.statut_travaux_id, v_travaux.verrouille, v_travaux.local_id, v_travaux.equipement_id,
+         v_travaux.date_demande,
+         CASE WHEN v_travaux.date_fin IS NOT NULL THEN greatest(v_travaux.date_fin, v_travaux.date_demande) END,
+         v_travaux.compte_rendu, v_travaux.cloture_by)
     RETURNING id INTO v_nouveau_id;
 
     WITH nouvelles_taches AS (
@@ -8241,7 +8273,7 @@ END;
 $$;
 
 COMMENT ON FUNCTION public.convertir_travaux_en_evenement(UUID) IS
-    '100 : convertit un Travaux en Événement (copie + suppression source). Transfert INTÉGRAL des tâches — libellé, commentaire, date, statut INCLUS —, du verrouillage, du lieu principal (098), et des documents (fiche entière + documents par tâche, réattribués à leur nouvelle tâche). SECURITY INVOKER.';
+    '100, 201 : convertit un Travaux en Événement (copie + suppression source). Dates et clôture conservées (201). Transfert INTÉGRAL des tâches — libellé, commentaire, date, statut INCLUS —, du verrouillage, du lieu principal (098), et des documents (fiche entière + documents par tâche, réattribués à leur nouvelle tâche). SECURITY INVOKER.';
 
 REVOKE EXECUTE ON FUNCTION public.convertir_evenement_en_travaux(uuid) FROM PUBLIC, anon;
 GRANT  EXECUTE ON FUNCTION public.convertir_evenement_en_travaux(uuid) TO authenticated, service_role;
@@ -23252,6 +23284,8 @@ BEGIN
 END;
 $function$;
 
+COMMENT ON FUNCTION public.stayntouch_nom_secret_valide(text) IS
+    'État des chambres (199, commentée par 203) : liste blanche des noms de secrets StayNTouch (clé de tâche, session et identifiants par site). Serveur seulement.';
 COMMENT ON FUNCTION public.stayntouch_secret_lire(text) IS
     'État des chambres (199) : lit un secret stayntouch_* du coffre. Serveur seulement.';
 COMMENT ON FUNCTION public.stayntouch_secret_ecrire(text, text) IS
@@ -23282,6 +23316,11 @@ CREATE OR REPLACE FUNCTION public.stayntouch_verrou_rendre(p_site uuid)
 AS $function$
     UPDATE public.stayntouch_connexions SET verrou_jusqu_a = NULL WHERE site_id = p_site
 $function$;
+
+COMMENT ON FUNCTION public.stayntouch_verrou_prendre(uuid, integer) IS
+    'État des chambres (199, commentée par 203) : prend le verrou de lecture du site, de 10 s à 15 min ; false s''il est déjà pris. Évite deux lectures ou connexions simultanées. Serveur seulement.';
+COMMENT ON FUNCTION public.stayntouch_verrou_rendre(uuid) IS
+    'État des chambres (199, commentée par 203) : rend le verrou de lecture du site. Serveur seulement.';
 
 -- ─── 6. Poser les états d'un passage ────────────────────────────────────────
 

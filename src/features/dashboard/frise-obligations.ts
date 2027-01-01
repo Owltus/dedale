@@ -4,6 +4,7 @@ import { prochaineDateOt } from '@/features/gammes/prochaine-date'
 import { estPlanifieEnRetard } from '@/features/ordres-travail/statut-affichage'
 import { dateSemaineOt, type PlanningOt } from '@/features/planning/grille'
 import {
+  ajouterJours,
   isoLocale,
   lundiDeLaSemaine,
   minuit,
@@ -217,12 +218,15 @@ export interface MoisBande {
 /**
  * Regroupe les passages d'une bande par MOIS (une marque par mois : des
  * carrés assez grands pour être lisibles, demande PO du 09/11/2026). L'état
- * affiché suit ORDRE_LEGENDE. Fonction pure.
+ * affiché suit ORDRE_LEGENDE. Le mois est celui du JEUDI de la semaine, comme au
+ * planning et dans `prochaineDateOt` : au lundi, une gamme mensuelle compterait
+ * deux passages certains mois et aucun le suivant. Fonction pure.
  */
 export function regrouperParMois(jalons: Jalon[]): MoisBande[] {
   const parMois = new Map<string, Jalon[]>()
   for (const j of jalons) {
-    const debut = `${j.date.slice(0, 7)}-01`
+    const jeudi = ajouterJours(lundiDeLaSemaine(parseDateLocale(j.date)), 3)
+    const debut = `${isoLocale(jeudi).slice(0, 7)}-01`
     const arr = parMois.get(debut)
     if (arr) arr.push(j)
     else parMois.set(debut, [j])

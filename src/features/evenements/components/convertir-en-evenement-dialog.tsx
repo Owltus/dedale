@@ -36,7 +36,7 @@ export function ConvertirEnEvenementDialog({
       title="Convertir en Événement ?"
       description={
         aConvertir
-          ? `« ${aConvertir.titre} » sera supprimé et remplacé par un nouvel Événement — toutes les zones concernées et le statut actuel sont conservés. Les documents rattachés suivent la conversion.`
+          ? `« ${aConvertir.titre} » sera supprimé et remplacé par un nouvel Événement — toutes les zones concernées, les dates et le statut actuel sont conservés. Les documents rattachés suivent la conversion.`
           : undefined
       }
       confirmLabel="Convertir"

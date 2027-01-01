@@ -149,6 +149,19 @@ export interface FenetrePreavis {
   fin: string | null
 }
 
+/** Bornes de la fenêtre qui précède `echeance` : elle se ferme avant le préavis. */
+function fenetreAvant(
+  c: DonneesContrat,
+  echeance: string | null,
+): { debut: string | null; fin: string | null } {
+  const fin = echeance && ajouterJoursIso(echeance, -c.delai_preavis_jours)
+  const debut =
+    !fin || c.fenetre_resiliation_jours == null
+      ? null
+      : ajouterJoursIso(fin, -c.fenetre_resiliation_jours)
+  return { debut, fin }
+}
+
 /**
  * Fenêtre de préavis : intervalle [échéance − préavis − `fenetre_resiliation_jours` ;
  * échéance − préavis] pendant lequel la résiliation peut être notifiée.
@@ -163,11 +176,7 @@ export function fenetrePreavisContrat(
 ): FenetrePreavis {
   const echeance = prochaineEcheanceContrat(c, aujourdhui).date
   if (!echeance) return { ouverte: false, debut: null, fin: null }
-  const fin = ajouterJoursIso(echeance, -c.delai_preavis_jours)
-  const debut =
-    !fin || c.fenetre_resiliation_jours == null
-      ? null
-      : ajouterJoursIso(fin, -c.fenetre_resiliation_jours)
+  const { debut, fin } = fenetreAvant(c, echeance)
   const ouverte =
     debut != null && fin != null && aujourdhui >= debut && aujourdhui <= fin
   return { ouverte, debut, fin }
@@ -433,23 +442,27 @@ function ordinal(n: number): string {
 function complementTacite(
   c: DonneesContrat,
   aujourdhui: string,
-  finCycle: string | null,
+  cycle: number,
+  cycleActuel: number,
 ): string {
-  const fenetre = c.fenetre_resiliation_jours
-  if (fenetre != null && finCycle) {
-    const debutFenetre = ajouterJoursIso(finCycle, -(fenetre - 1))
-    if (debutFenetre) {
+  // Même fenêtre que le badge (`fenetrePreavisContrat`, décision PO du
+  // 01/01/2027) : elle se ferme AVANT le préavis. Passée pour ce cycle, c'est
+  // celle d'un cycle suivant qu'il faut attendre.
+  if (c.fenetre_resiliation_jours != null) {
+    for (let k = cycleActuel; k < cycleActuel + 1_000; k++) {
+      const echeance = ajouterMoisIso(c.date_debut, k * cycle)
+      const { debut, fin } = fenetreAvant(c, echeance)
+      if (!debut || !fin) break
+      if (aujourdhui > fin) continue
       // (1) Fenêtre actuellement ouverte.
-      if (aujourdhui >= debutFenetre && aujourdhui <= finCycle) {
-        return `La fenêtre de résiliation est actuellement ouverte, du ${fmtLong(debutFenetre)} au ${fmtLong(finCycle)}. C'est le moment de notifier si vous souhaitez résilier.`
+      if (aujourdhui >= debut) {
+        return `La fenêtre de résiliation est actuellement ouverte, du ${fmtLong(debut)} au ${fmtLong(fin)}. C'est le moment de notifier si vous souhaitez résilier.`
       }
       // (2) Fenêtre à venir.
-      if (aujourdhui < debutFenetre) {
-        return `Pour résilier, il faudra attendre la fenêtre du ${fmtLong(debutFenetre)} au ${fmtLong(finCycle)}, avec un préavis de ${String(c.delai_preavis_jours)} jours.`
-      }
+      return `Pour résilier, il faudra attendre la fenêtre du ${fmtLong(debut)} au ${fmtLong(fin)}, avec un préavis de ${String(c.delai_preavis_jours)} jours.`
     }
   }
-  // (3) Pas de fenêtre (ou déjà passée pour ce cycle) : résiliation avec préavis.
+  // (3) Pas de fenêtre : résiliation avec préavis.
   return `Vous pouvez le résilier à tout moment en respectant un préavis de ${String(c.delai_preavis_jours)} jours.`
 }
 
@@ -471,10 +484,8 @@ function texteTacite(
   // basculait sur « résiliable à tout moment » pour un contrat à fenêtre.
   const moisEcoules = Math.max(0, moisEntre(aujourdhui, c.date_debut) ?? 0)
   const cycleActuel = Math.floor(moisEcoules / cycle) + 1
-  const finCycleBrut = ajouterMoisIso(c.date_debut, cycleActuel * cycle)
-  const finCycle = finCycleBrut ? ajouterJoursIso(finCycleBrut, -1) : null
   const debut = `Ce contrat se renouvelle automatiquement tous les ${String(cycle)} mois. Il est actif depuis ${dureeEcoulee} et entre dans son ${ordinal(cycleActuel)} cycle.`
-  return `${debut} ${complementTacite(c, aujourdhui, finCycle)}`
+  return `${debut} ${complementTacite(c, aujourdhui, cycle, cycleActuel)}`
 }
 
 /**
@@ -489,8 +500,8 @@ export function texteContrat(
   // 1 — Archivé.
   if (c.est_archive) return "Ce contrat est archivé et n'est plus actif."
 
-  // 2 — Résilié (date de résiliation renseignée).
-  if (c.date_resiliation) {
+  // 2 — Résilié (la résiliation a pris effet, comme le badge).
+  if (c.date_resiliation && c.date_resiliation <= aujourdhui) {
     const duree = formatDuree(joursEntre(c.date_resiliation, c.date_debut))
     return `Ce contrat a été résilié le ${fmtLong(c.date_resiliation)}, après ${duree} d'activité.`
   }
@@ -502,6 +513,11 @@ export function texteContrat(
       : "Ce contrat est en attente d'activation."
     const duree = formatDuree(joursEntre(c.date_debut, aujourdhui))
     return `${phrase} Il entrera en vigueur le ${fmtLong(c.date_debut)}, soit dans ${duree}.`
+  }
+
+  // 3 bis — Résiliation enregistrée, pas encore effective : le contrat court.
+  if (c.date_resiliation) {
+    return `La résiliation de ce contrat est enregistrée et prendra effet le ${fmtLong(c.date_resiliation)}. Il reste actif jusque-là.`
   }
 
   // 4 — Préavis (notification envoyée, résiliation pas encore actée).

@@ -252,6 +252,8 @@ export function construireDonneesColonnes(
  * frontière porte l'étiquette. Ne change RIEN aux colonnes elles-mêmes
  * (`construireDonneesColonnes` reste inchangée) — uniquement lesquelles, parmi
  * toutes les colonnes déjà là, reçoivent un texte lisible sous l'axe.
+ * Période RÉELLE, pas `dateLogique` : le texte affiché est le mois réel de la
+ * colonne, un regroupement décalé écrivait deux fois le même mois.
  */
 export function reperesEtiquettesColonnes(
   dates: string[],
@@ -261,9 +263,7 @@ export function reperesEtiquettesColonnes(
   const candidats: string[] = []
   const periodesVues = new Set<string>()
   for (const date of dates) {
-    const periode = isoLocale(
-      debutPeriode(dateLogique(parseDateLocale(date)), granularite),
-    )
+    const periode = isoLocale(debutPeriode(parseDateLocale(date), granularite))
     if (!periodesVues.has(periode)) {
       periodesVues.add(periode)
       candidats.push(date)

@@ -5,6 +5,11 @@ import { ajouterJours, JOUR_MS, lundiDeLaSemaine } from '@/lib/date'
 const MOIS_PASSE = 2
 const MOIS_AVENIR = 4
 const FMT_MOIS = new Intl.DateTimeFormat('fr-FR', { month: 'short' })
+/** Janvier porte l'année : l'axe (6 mois) en couvre souvent deux. */
+const FMT_JANVIER = new Intl.DateTimeFormat('fr-FR', {
+  month: 'short',
+  year: 'numeric',
+})
 
 export interface AxeFrise {
   t0ms: number
@@ -21,7 +26,7 @@ export interface AxeFrise {
   mois: { x: number; label: string }[]
   /** Semaine ISO en cours (bande lundi → dimanche), `null` hors fenêtre. */
   semaineCourante: { x0: number; x1: number } | null
-  /** Année du centre, en filigrane. */
+  /** Année du MILIEU de l'axe, là où le filigrane est dessiné. */
   filigrane: string
 }
 
@@ -50,7 +55,10 @@ export function axeFrise(
   while (cur.getTime() <= t1ms) {
     const x = projX(cur.getTime())
     if (x >= 0 && x <= viewW && x - dernierMoisX >= 34) {
-      mois.push({ x, label: FMT_MOIS.format(cur) })
+      mois.push({
+        x,
+        label: (cur.getMonth() === 0 ? FMT_JANVIER : FMT_MOIS).format(cur),
+      })
       dernierMoisX = x
     }
     cur = new Date(cur.getFullYear(), cur.getMonth() + 1, 1)
@@ -80,7 +88,7 @@ export function axeFrise(
             x1: Math.min(viewW, sx1),
           }
         : null,
-    filigrane: String(centre.getFullYear()),
+    filigrane: String(new Date((t0ms + t1ms) / 2).getFullYear()),
   }
 }
 

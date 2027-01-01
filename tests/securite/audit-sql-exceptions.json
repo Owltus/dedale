@@ -1553,5 +1553,10 @@
     "regle": "rls-sans-policy",
     "objet": "dmbook_connexions",
     "motif": "Voulu (165) : table réservée à service_role (REVOKE ALL anon/authenticated) ; lue par la RPC DEFINER dmbook_connexions_public()."
+  },
+  {
+    "regle": "rls-sans-policy",
+    "objet": "stayntouch_connexions",
+    "motif": "Voulu (199) : table réservée à service_role (REVOKE ALL anon/authenticated) ; lue par la RPC DEFINER stayntouch_connexions_public()."
   }
 ]

@@ -89,6 +89,19 @@ describe('statutAffichageOt — proximité calendaire découplée de la toléran
     expect(aff('2026-01-22', 2).label).toBe('Semaine prochaine')
   })
 
+  it('semaine du passage à l’heure d’été : le lundi suivant reste « Semaine prochaine »', () => {
+    // 28/03/2027 : la semaine ne dure que 167 h, 7 × 24 h débordait sur le lundi.
+    expect(
+      statutAffichageOt({
+        statut: 'planifie',
+        origine: 'plan',
+        datePrevue: '2027-03-29',
+        toleranceJours: 2,
+        aujourdHui: new Date(2027, 2, 24),
+      }).label,
+    ).toBe('Semaine prochaine')
+  })
+
   it('OT de la semaine en cours → « Cette semaine », même hors tolérance', () => {
     expect(aff('2026-01-16', 1).label).toBe('Cette semaine')
   })

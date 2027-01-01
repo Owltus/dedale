@@ -9,8 +9,9 @@
 //   { action: 'connecter', site_id }   UNE tentative, seulement si le site n'est pas connecté
 //        (jamais_connecte / erreur), puis une lecture des chambres pour prouver l'accès.
 //
-// StayNTouch ne demande pas de code à ce compte (relevé du 06/12/2026) : s'il en demande un
-// un jour, l'état passe à « code_requis » et rien n'est retenté (décision du PO à prendre).
+// Depuis janvier 2027, le compte exige un code d'application d'authentification. Une session
+// ouverte se renouvelle sans code ; si elle tombe, l'état passe à « code_requis » et rien n'est
+// retenté. La saisie du code dans Dédale n'existe pas encore (décision du PO à prendre).
 //
 // Garde-fous : un verrou par site ; un jeton du connecteur Claude est refusé ; identifiants et
 // jetons ne quittent jamais le serveur ; la réponse ne contient que l'état et un message.
